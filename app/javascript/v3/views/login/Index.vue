@@ -15,6 +15,7 @@ import { getLoginRedirectURL, getSignupRoute } from 'v3/helpers/AuthHelper';
 // components
 import SimpleDivider from '../../components/Divider/SimpleDivider.vue';
 import FormInput from '../../components/Form/Input.vue';
+import MicrosoftLoginButton from '../../components/MicrosoftLoginButton.vue';
 import GoogleOAuthButton from '../../components/GoogleOauth/Button.vue';
 import Spinner from 'shared/components/Spinner.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -24,6 +25,7 @@ import MfaEnforcedSetup from 'dashboard/components/auth/MfaEnforcedSetup.vue';
 import SessionLimitOverlay from 'dashboard/components/auth/SessionLimitOverlay.vue';
 
 const ERROR_MESSAGES = {
+  'microsoft-entra-failed': 'LOGIN.OAUTH.MICROSOFT_FAILED',
   'no-account-found': 'LOGIN.OAUTH.NO_ACCOUNT_FOUND',
   'business-account-only': 'LOGIN.OAUTH.BUSINESS_ACCOUNTS_ONLY',
   'shopify-installation-failed': 'LOGIN.OAUTH.SHOPIFY_INSTALLATION_FAILED',
@@ -39,6 +41,7 @@ export default {
   components: {
     FormInput,
     GoogleOAuthButton,
+    MicrosoftLoginButton,
     Spinner,
     NextButton,
     SimpleDivider,
@@ -104,6 +107,9 @@ export default {
     ...mapGetters({ globalConfig: 'globalConfig/get' }),
     allowedLoginMethods() {
       return window.chatwootConfig.allowedLoginMethods || ['email'];
+    },
+    showMicrosoftLogin() {
+      return this.allowedLoginMethods.includes('microsoft_entra');
     },
     showGoogleOAuth() {
       return (
@@ -178,6 +184,8 @@ export default {
     getTranslatedMessage(key) {
       // Avoid dynamic key warning by handling each case explicitly
       switch (key) {
+        case 'LOGIN.OAUTH.MICROSOFT_FAILED':
+          return this.$t('LOGIN.OAUTH.MICROSOFT_FAILED');
         case 'LOGIN.OAUTH.NO_ACCOUNT_FOUND':
           return this.$t('LOGIN.OAUTH.NO_ACCOUNT_FOUND');
         case 'LOGIN.OAUTH.BUSINESS_ACCOUNTS_ONLY':
@@ -460,12 +468,13 @@ export default {
       v-else
       class="bg-white shadow sm:mx-auto mt-11 sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-11 sm:shadow-lg sm:rounded-lg"
       :class="{
-        'mb-8 mt-15': !showGoogleOAuth,
+        'mb-8 mt-15': !showGoogleOAuth && !showMicrosoftLogin,
         'animate-wiggle': loginApi.hasErrored,
       }"
     >
       <div v-if="!email">
         <div class="flex flex-col gap-4">
+          <MicrosoftLoginButton v-if="showMicrosoftLogin" />
           <GoogleOAuthButton
             v-if="showGoogleOAuth"
             :redirect-url="redirectUrl"
@@ -486,7 +495,7 @@ export default {
             </router-link>
           </div>
           <SimpleDivider
-            v-if="showGoogleOAuth || showSamlLogin"
+            v-if="showMicrosoftLogin || showGoogleOAuth || showSamlLogin"
             :label="$t('COMMON.OR')"
             class="uppercase"
           />

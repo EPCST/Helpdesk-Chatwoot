@@ -1,3 +1,4 @@
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
@@ -546,6 +547,8 @@ export function useGoToCommands(isPaywalled = ref(false)) {
   };
 
   const isPermitted = meta => {
+    if (isEnterpriseLinkHidden(meta?.featureFlag, meta?.installationTypes))
+      return false;
     if (!isFeatureFlagEnabled(meta?.featureFlag)) return false;
     if (!checkPermissions(meta?.permissions)) return false;
     return checkInstallationType(meta?.installationTypes);

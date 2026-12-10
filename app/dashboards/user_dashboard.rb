@@ -16,6 +16,7 @@ class UserDashboard < Administrate::BaseDashboard
         [:avatar_super_admin_user, { attachment_id: attachment.id }]
       end
     ),
+    microsoft_entra_identity: Field::String,
     provider: Field::String,
     uid: Field::String,
     password: Field::Password,
@@ -78,6 +79,7 @@ class UserDashboard < Administrate::BaseDashboard
     display_name
     email
     password
+    microsoft_entra_identity
     confirmed_at
     type
   ].freeze

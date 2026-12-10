@@ -1,5 +1,7 @@
 <script setup>
 import { computed } from 'vue';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useMapGetter } from 'dashboard/composables/store';
@@ -92,6 +94,8 @@ const channelList = computed(() => {
       icon: 'i-woot-tiktok',
     });
   }
+
+  if (isEnterpriseLinkHidden(FEATURE_FLAGS.CHANNEL_VOICE)) return channels;
 
   channels.push({
     key: 'voice',

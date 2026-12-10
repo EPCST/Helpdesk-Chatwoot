@@ -36,6 +36,7 @@ import TwilioHealth from './components/TwilioHealth.vue';
 import WhatsappManualMigrationDialog from './components/WhatsappManualMigrationDialog.vue';
 import WhatsappManualMigrationBanner from './components/WhatsappManualMigrationBanner.vue';
 import { FEATURE_FLAGS } from '../../../../featureFlags';
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import SenderNameExamplePreview from './components/SenderNameExamplePreview.vue';
 import LockToSingleConversationPreview from './components/LockToSingleConversationPreview.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -136,6 +137,15 @@ export default {
     };
   },
   computed: {
+    showVoiceSettings() {
+      return (
+        !isEnterpriseLinkHidden(FEATURE_FLAGS.CHANNEL_VOICE) &&
+        this.isFeatureEnabledonAccount(
+          this.accountId,
+          FEATURE_FLAGS.CHANNEL_VOICE
+        )
+      );
+    },
     ...mapGetters({
       accountId: 'getCurrentAccountId',
       isFeatureEnabledonAccount: 'accounts/isFeatureEnabledonAccount',
@@ -284,10 +294,7 @@ export default {
         this.isATwilioChannel &&
         this.inbox.phone_number &&
         this.inbox.medium === 'sms' &&
-        this.isFeatureEnabledonAccount(
-          this.accountId,
-          FEATURE_FLAGS.CHANNEL_VOICE
-        )
+        this.showVoiceSettings
       ) {
         visibleToAllChannelTabs = [
           ...visibleToAllChannelTabs,
@@ -298,13 +305,7 @@ export default {
         ];
       }
 
-      if (
-        this.isAWhatsAppCloudChannel &&
-        this.isFeatureEnabledonAccount(
-          this.accountId,
-          FEATURE_FLAGS.CHANNEL_VOICE
-        )
-      ) {
+      if (this.isAWhatsAppCloudChannel && this.showVoiceSettings) {
         visibleToAllChannelTabs = [
           ...visibleToAllChannelTabs,
           {

@@ -70,7 +70,8 @@ export const validateRouteAccess = (to, next, chatwootConfig = {}) => {
   // Disable navigation to SAML login if enterprise is not enabled
   // SAML route has an attribute (requireEnterprise) in it's definition
   const isEnterpriseOnlyPath =
-    chatwootConfig.isEnterprise !== 'true' &&
+    (chatwootConfig.isEnterprise !== 'true' ||
+      chatwootConfig.hiddenEnterpriseFeatures?.length > 0) &&
     to.meta &&
     to.meta.requireEnterprise;
 

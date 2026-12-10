@@ -1,4 +1,5 @@
 <script setup>
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import Icon from 'next/icon/Icon.vue';
 import ButtonV4 from 'next/button/Button.vue';
@@ -68,7 +69,11 @@ const { isAdmin } = useAdmin();
         {{ $t(`${featurePrefix}.PAYWALL.CANCEL_ANYTIME`) }}
       </span>
     </template>
-    <template v-else-if="!isOnChatwootCloud && isSuperAdmin">
+    <template
+      v-else-if="
+        !isOnChatwootCloud && isSuperAdmin && !isEnterpriseLinkHidden('billing')
+      "
+    >
       <a href="/super_admin" class="block w-full">
         <ButtonV4 solid blue md class="w-full">
           {{ $t(`${featurePrefix}.PAYWALL.UPGRADE_NOW`) }}

@@ -3,6 +3,16 @@ require 'rails_helper'
 RSpec.describe 'Super Admin settings API', type: :request do
   let(:super_admin) { create(:super_admin) }
 
+  it 'shows working configuration and hides Enterprise cards and billing links on self-hosted installations' do
+    sign_in(super_admin, scope: :super_admin)
+    get super_admin_settings_path
+    links = Nokogiri::HTML(response.body).css('a').pluck('href')
+
+    expect(links).to include(super_admin_app_config_path(config: 'microsoft'))
+    expect(links).not_to include(super_admin_app_config_path(config: 'saml'), super_admin_app_config_path(config: 'captain'), ChatwootHub.billing_url)
+    expect(response.body).not_to include('Switch to Enterprise edition')
+  end
+
   describe 'GET /super_admin/settings/refresh' do
     before { sign_in(super_admin, scope: :super_admin) }
 

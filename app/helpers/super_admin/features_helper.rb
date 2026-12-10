@@ -1,6 +1,7 @@
 module SuperAdmin::FeaturesHelper
   def self.available_features
-    YAML.load(ERB.new(Rails.root.join('app/helpers/super_admin/features.yml').read).result).with_indifferent_access
+    features = YAML.load(ERB.new(Rails.root.join('app/helpers/super_admin/features.yml').read).result).with_indifferent_access
+    ChatwootApp.hide_enterprise_links? ? features.reject { |_name, attrs| attrs[:enterprise] } : features
   end
 
   def self.plan_details

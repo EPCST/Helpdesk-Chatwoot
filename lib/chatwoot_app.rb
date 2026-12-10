@@ -21,6 +21,10 @@ module ChatwootApp
     enterprise? && GlobalConfig.get_value('DEPLOYMENT_ENV') == 'cloud'
   end
 
+  def self.hide_enterprise_links?
+    !chatwoot_cloud? && ActiveModel::Type::Boolean.new.cast(ENV.fetch('HIDE_ENTERPRISE_LINKS', true))
+  end
+
   def self.self_hosted_enterprise?
     enterprise? && !chatwoot_cloud? && GlobalConfig.get_value('INSTALLATION_PRICING_PLAN') == 'enterprise'
   end

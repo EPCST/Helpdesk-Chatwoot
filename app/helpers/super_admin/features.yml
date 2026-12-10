@@ -53,6 +53,7 @@ captain:
   enabled: true
   icon: 'i-woot-captain text-n-violet-9'
   config_key: 'captain'
+  enterprise: true
 
 # ------- Communication Channels ------- #
 live_chat:

@@ -1,9 +1,9 @@
 module SsoAuthenticatable
   extend ActiveSupport::Concern
 
-  def generate_sso_auth_token(impersonated_by: nil)
+  def generate_sso_auth_token(impersonated_by: nil, purpose: 'normal')
     token = SecureRandom.hex(32)
-    ::Redis::Alfred.setex(sso_token_key(token), impersonated_by ? 'impersonation' : 'normal', 5.minutes)
+    ::Redis::Alfred.setex(sso_token_key(token), impersonated_by ? 'impersonation' : purpose, 5.minutes)
     ::Redis::Alfred.setex(sso_impersonator_key(token), impersonated_by.id, 5.minutes) if impersonated_by
     token
   end
@@ -17,13 +17,17 @@ module SsoAuthenticatable
     ::Redis::Alfred.delete(sso_token_key(token)).positive?
   end
 
-  def valid_sso_auth_token?(token)
-    ::Redis::Alfred.get(sso_token_key(token)).present?
+  def sso_auth_token_purpose(token)
+    ::Redis::Alfred.get(sso_token_key(token))
   end
 
-  def generate_sso_link
+  def valid_sso_auth_token?(token)
+    sso_auth_token_purpose(token).present?
+  end
+
+  def generate_sso_link(purpose: 'normal')
     encoded_email = ERB::Util.url_encode(email)
-    "#{ENV.fetch('FRONTEND_URL', nil)}/app/login?email=#{encoded_email}&sso_auth_token=#{generate_sso_auth_token}"
+    "#{ENV.fetch('FRONTEND_URL', nil)}/app/login?email=#{encoded_email}&sso_auth_token=#{generate_sso_auth_token(purpose: purpose)}"
   end
 
   def sso_auth_token_impersonation?(token)

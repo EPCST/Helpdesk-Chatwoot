@@ -137,6 +137,22 @@ describe('#validateRouteAccess', () => {
     expect(next).toHaveBeenCalledWith();
   });
 
+  it.each([
+    [undefined, true],
+    [['saml'], false],
+  ])('checks visibility for a direct SAML login link', (features, visible) => {
+    validateRouteAccess(
+      { name: 'sso_login', meta: { requireEnterprise: true } },
+      next,
+      { isEnterprise: 'true', hiddenEnterpriseFeatures: features }
+    );
+    if (visible) {
+      expect(next).toHaveBeenCalledWith();
+    } else {
+      expect(next).toHaveBeenCalledWith('/app/login');
+    }
+  });
+
   it('continues to the route in every other case', () => {
     validateRouteAccess({ name: 'reset_password' }, next);
     expect(clearBrowserSessionCookies).not.toHaveBeenCalled();

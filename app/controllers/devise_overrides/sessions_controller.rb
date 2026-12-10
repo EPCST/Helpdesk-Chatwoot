@@ -19,6 +19,7 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   def create
     return handle_mfa_setup_verification if mfa_setup_verification_request?
     return handle_mfa_verification if mfa_verification_request?
+    return challenge_microsoft_mfa if @microsoft_entra && mfa_sign_in_required?(@resource)
     return handle_sso_authentication if sso_authentication_request?
     return if password_pre_auth_intercepted?
 
@@ -67,12 +68,18 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
 
   def handle_sso_authentication
     return if !@impersonation && enforce_session_limit_for_password_login(@resource)
-    return render_create_error_bad_credentials if @impersonation && !@resource.consume_sso_auth_token(params[:sso_auth_token])
+    return render_create_error_bad_credentials unless @resource.consume_sso_auth_token(params[:sso_auth_token])
 
     authenticate_resource_with_sso_token
     log_impersonation_started if @impersonation
     yield @resource if block_given?
     render_create_success
+  end
+
+  def challenge_microsoft_mfa
+    return render_create_error_bad_credentials unless @resource.consume_sso_auth_token(params[:sso_auth_token])
+
+    @resource.mfa_enabled? ? handle_mfa_required(@resource) : handle_mfa_setup_required(@resource)
   end
 
   def login_page_url(error: nil)
@@ -105,11 +112,14 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
     return if params[:email].blank?
 
     user = User.from_email(params[:email])
-    return unless user&.valid_sso_auth_token?(params[:sso_auth_token])
+    purpose = user&.sso_auth_token_purpose(params[:sso_auth_token])
+    return if purpose.blank?
+
+    @microsoft_entra = purpose == 'microsoft_entra'
 
     @resource = user
-    @impersonator_id = user.sso_auth_token_impersonator_id(params[:sso_auth_token])
-    @impersonation = user.sso_auth_token_impersonation?(params[:sso_auth_token])
+    @impersonation = purpose == 'impersonation'
+    @impersonator_id = user.sso_auth_token_impersonator_id(params[:sso_auth_token]) if @impersonation
   end
 
   def sessions_limit_reached?(user)

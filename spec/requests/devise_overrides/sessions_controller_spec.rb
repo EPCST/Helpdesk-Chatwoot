@@ -25,6 +25,29 @@ RSpec.describe 'Session authentication responses', type: :request do
     expect(Current.user).to be_nil
   end
 
+  it 'requires MFA for a Microsoft handoff and consumes it before issuing the challenge' do
+    user.update!(otp_required_for_login: true)
+    credentials = { email: user.email, sso_auth_token: user.generate_sso_auth_token(purpose: 'microsoft_entra') }
+
+    post '/auth/sign_in', params: credentials, as: :json
+    expect(response).to have_http_status(:partial_content)
+    expect(response.parsed_body).to include('mfa_required' => true)
+    expect(response.headers['access-token']).to be_nil
+
+    post '/auth/sign_in', params: credentials, as: :json
+    expect(response).to have_http_status(:unauthorized)
+  end
+
+  it 'requires enrollment for a Microsoft agent whose account enforces MFA' do
+    skip 'MFA requires encryption keys' unless Chatwoot.encryption_configured?
+    account.update!(enforce_mfa: true)
+
+    post '/auth/sign_in', params: { email: user.email, sso_auth_token: user.generate_sso_auth_token(purpose: 'microsoft_entra') }, as: :json
+    expect(response).to have_http_status(:partial_content)
+    expect(response.parsed_body).to include('mfa_setup_required' => true, 'mfa_setup_token' => be_present)
+    expect(response.headers['access-token']).to be_nil
+  end
+
   it 'does not return self credentials for an invalid password' do
     post '/auth/sign_in', params: { email: user.email, password: 'invalid' }, as: :json
 

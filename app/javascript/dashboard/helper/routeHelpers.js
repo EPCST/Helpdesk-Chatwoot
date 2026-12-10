@@ -1,3 +1,4 @@
+import { isEnterpriseLinkHidden } from './enterpriseLinks';
 import {
   hasPermissions,
   getUserPermissions,
@@ -15,6 +16,13 @@ import {
 
 export const routeIsAccessibleFor = (route, userPermissions = []) => {
   const { meta: { permissions: routePermissions = [] } = {} } = route;
+  if (
+    isEnterpriseLinkHidden(
+      route.meta?.featureFlag,
+      route.meta?.installationTypes
+    )
+  )
+    return false;
   return hasPermissions(routePermissions, userPermissions);
 };
 

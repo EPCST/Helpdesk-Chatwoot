@@ -1,6 +1,14 @@
 require 'rails_helper'
 
 describe '/app/login', type: :request do
+  it 'omits Microsoft sign-in when no Entra app is configured' do
+    with_modified_env(MICROSOFT_ENTRA_TENANT_ID: nil, MICROSOFT_ENTRA_CLIENT_ID: nil, MICROSOFT_ENTRA_CLIENT_SECRET: nil) do
+      get '/app/login'
+      expect(response).to have_http_status(:success)
+      expect(response.body).not_to include('microsoft_entra')
+    end
+  end
+
   context 'without DEFAULT_LOCALE' do
     it 'renders the dashboard' do
       get '/app/login'

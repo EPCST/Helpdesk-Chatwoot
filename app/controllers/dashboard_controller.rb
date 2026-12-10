@@ -108,7 +108,10 @@ class DashboardController < ActionController::Base
 
   def allowed_login_methods
     methods = ['email']
+    methods << 'microsoft_entra' if MicrosoftEntra.configured?
     methods << 'google_oauth' if GlobalConfigService.load('ENABLE_GOOGLE_OAUTH_LOGIN', 'true').to_s != 'false'
+    return methods if ChatwootApp.hide_enterprise_links?
+
     methods << 'saml' if ChatwootHub.pricing_plan != 'community' && GlobalConfigService.load('ENABLE_SAML_SSO_LOGIN', 'true').to_s != 'false'
     methods
   end

@@ -1,3 +1,4 @@
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { computed, unref } from 'vue';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useAccount } from 'dashboard/composables/useAccount';
@@ -75,6 +76,7 @@ export function usePolicy() {
     // if the user does not have permissions or installation type is not supported
     // return false;
     // This supersedes everything
+    if (isEnterpriseLinkHidden(flag, installation)) return false;
     if (!checkPermissions(perms)) return false;
     if (!checkInstallationType(installation)) return false;
 

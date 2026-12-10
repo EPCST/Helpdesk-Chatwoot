@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  get MicrosoftEntra::CALLBACK_PATH, to: 'microsoft/sign_ins#show'
+
   # AUTH STARTS
   mount_devise_token_auth_for 'User', at: 'auth', controllers: {
     confirmations: 'devise_overrides/confirmations',

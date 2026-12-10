@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { vOnClickOutside } from '@vueuse/components';
 import { useVuelidate } from '@vuelidate/core';
 import { minValue } from '@vuelidate/validators';
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { useAlert } from 'dashboard/composables';
 import { useConfig } from 'dashboard/composables/useConfig';
 import { useAccount } from 'dashboard/composables/useAccount';
@@ -637,7 +638,12 @@ onMounted(() => {
                   <div class="w-full h-px bg-n-weak my-4" />
 
                   <!-- Enablement guidance when advanced_assignment is not enabled -->
-                  <div v-if="!hasAdvancedAssignment">
+                  <div
+                    v-if="
+                      !hasAdvancedAssignment &&
+                      !isEnterpriseLinkHidden('advanced_assignment')
+                    "
+                  >
                     <p
                       v-if="isLicensedSelfHosted"
                       class="text-body-main text-n-slate-11 mb-1"

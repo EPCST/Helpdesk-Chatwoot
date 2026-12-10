@@ -1,4 +1,5 @@
 <script setup>
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { computed } from 'vue';
 import { parseBoolean } from '@chatwoot/utils';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
@@ -29,7 +30,9 @@ const shouldShowSaml = computed(() => {
   return hasPermission && isSamlSsoEnabled.value;
 });
 
-const showPaywall = computed(() => shouldShowPaywall('saml'));
+const showPaywall = computed(
+  () => !isEnterpriseLinkHidden('saml') && shouldShowPaywall('saml')
+);
 
 const isMfaAvailable = computed(() =>
   parseBoolean(window.chatwootConfig?.isMfaEnabled)

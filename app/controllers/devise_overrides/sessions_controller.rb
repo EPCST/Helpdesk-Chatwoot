@@ -1,4 +1,5 @@
 class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
+  include MicrosoftSignInPolicy
   include MfaAuthenticationHelper
   include DeviceVerificationGuard
   include ImpersonationLogging
@@ -12,6 +13,8 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   before_action :merge_credential_headers, only: [:create]
   before_action :process_sso_auth_token, only: [:create]
 
+  before_action :enforce_microsoft_sign_in, only: [:create], if: -> { MicrosoftEntra.required? }
+
   def new
     redirect_to login_page_url(error: 'access-denied')
   end
@@ -19,6 +22,7 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   def create
     return handle_mfa_setup_verification if mfa_setup_verification_request?
     return handle_mfa_verification if mfa_verification_request?
+    return challenge_microsoft_mfa if @microsoft_entra && mfa_sign_in_required?(@resource)
     return handle_sso_authentication if sso_authentication_request?
     return if password_pre_auth_intercepted?
 
@@ -36,6 +40,18 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   end
 
   private
+
+  def enforce_microsoft_sign_in
+    # A continuation has priority over any other credentials supplied alongside it in create.
+    challenge = params[:mfa_setup_token].presence || params[:mfa_token].presence
+    if challenge
+      return if BaseTokenService.new(token: challenge).decode_token[:sign_in_method] == 'microsoft_entra'
+    elsif @microsoft_entra
+      return
+    end
+
+    require_microsoft_sign_in
+  end
 
   def render_create_error_not_confirmed
     render_error(
@@ -67,12 +83,22 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
 
   def handle_sso_authentication
     return if !@impersonation && enforce_session_limit_for_password_login(@resource)
-    return render_create_error_bad_credentials if @impersonation && !@resource.consume_sso_auth_token(params[:sso_auth_token])
+    return render_create_error_bad_credentials unless @resource.consume_sso_auth_token(params[:sso_auth_token])
 
     authenticate_resource_with_sso_token
     log_impersonation_started if @impersonation
     yield @resource if block_given?
     render_create_success
+  end
+
+  def challenge_microsoft_mfa
+    return render_create_error_bad_credentials unless @resource.consume_sso_auth_token(params[:sso_auth_token])
+
+    if @resource.mfa_enabled?
+      handle_mfa_required(@resource, sign_in_method: 'microsoft_entra')
+    else
+      handle_mfa_setup_required(@resource, sign_in_method: 'microsoft_entra')
+    end
   end
 
   def login_page_url(error: nil)
@@ -102,14 +128,17 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   end
 
   def process_sso_auth_token
-    return if params[:email].blank?
+    return if params[:email].blank? || params[:sso_auth_token].blank?
 
     user = User.from_email(params[:email])
-    return unless user&.valid_sso_auth_token?(params[:sso_auth_token])
+    purpose = user&.sso_auth_token_purpose(params[:sso_auth_token])
+    return if purpose.blank?
+
+    @microsoft_entra = purpose == 'microsoft_entra'
 
     @resource = user
-    @impersonator_id = user.sso_auth_token_impersonator_id(params[:sso_auth_token])
-    @impersonation = user.sso_auth_token_impersonation?(params[:sso_auth_token])
+    @impersonation = purpose == 'impersonation'
+    @impersonator_id = user.sso_auth_token_impersonator_id(params[:sso_auth_token]) if @impersonation
   end
 
   def sessions_limit_reached?(user)

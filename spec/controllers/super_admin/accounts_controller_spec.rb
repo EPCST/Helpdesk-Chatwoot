@@ -26,7 +26,16 @@ RSpec.describe 'Super Admin accounts API', type: :request do
   end
 
   describe 'GET /super_admin/accounts/{account_id}' do
-    context 'when it is an authenticated user' do
+    it 'hides the Captain tab on self-hosted installations' do
+      sign_in(super_admin, scope: :super_admin)
+      get super_admin_account_path(account)
+      expect(response).to have_http_status(:success)
+      expect(Nokogiri::HTML(response.body).at_css('#tab-captain')).to be_nil
+    end
+
+    context 'when Enterprise links are visible to a signed-in Super Admin' do
+      around { |example| with_modified_env(HIDE_ENTERPRISE_LINKS: 'false') { example.run } }
+
       it 'shows effective Captain model routing', if: ChatwootApp.enterprise? do
         account.update!(captain_models: { 'editor' => 'gpt-5.1', 'conversation_completion' => 'gpt-5.2' })
         sign_in(super_admin, scope: :super_admin)

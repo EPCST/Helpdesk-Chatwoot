@@ -95,9 +95,10 @@ class Seeders::AccountSeeder
   end
 
   def add_user_to_teams(user:, teams:)
-    teams.each do |team|
-      team_record = @account.teams.where('name LIKE ?', "%#{team.downcase}%").first if team.present?
-      TeamMember.find_or_create_by!(team_id: team_record.id, user_id: user.id) unless team_record.nil?
+    teams.compact_blank.each do |team|
+      pattern = "%#{Team.sanitize_sql_like(team)}%"
+      team_record = @account.teams.where(Team.arel_table[:name].matches(pattern)).first
+      TeamMember.find_or_create_by!(team_id: team_record.id, user_id: user.id) if team_record
     end
   end
 

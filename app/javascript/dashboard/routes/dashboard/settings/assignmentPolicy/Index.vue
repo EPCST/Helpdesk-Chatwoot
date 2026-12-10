@@ -1,4 +1,5 @@
 <script setup>
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
@@ -50,7 +51,11 @@ const agentAssignments = computed(() => {
     'advanced_assignment'
   );
 
-  if (hasAssignmentV2 && hasAdvancedAssignment) {
+  if (
+    hasAssignmentV2 &&
+    hasAdvancedAssignment &&
+    !isEnterpriseLinkHidden('advanced_assignment')
+  ) {
     assignments.push({
       key: 'agent_capacity_policy_index',
       title: t('ASSIGNMENT_POLICY.INDEX.AGENT_CAPACITY_POLICY.TITLE'),

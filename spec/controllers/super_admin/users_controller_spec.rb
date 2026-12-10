@@ -43,6 +43,22 @@ RSpec.describe 'Super Admin Users API', type: :request do
         } }
       end
 
+      it 'lets a super admin bind and unlink a unique Microsoft identity' do
+        sign_in(super_admin, scope: :super_admin)
+        identity = "#{SecureRandom.uuid}/#{SecureRandom.uuid}"
+
+        patch super_admin_user_path(user), params: { user: { microsoft_entra_identity: identity.upcase } }
+        expect(user.reload.microsoft_entra_identity).to eq(identity)
+
+        other = create(:user)
+        patch super_admin_user_path(other), params: { user: { microsoft_entra_identity: identity } }
+        expect(other.reload.microsoft_entra_identity).to be_nil
+        expect(response.body).to include('has already been taken')
+
+        patch super_admin_user_path(user), params: { user: { microsoft_entra_identity: '' } }
+        expect(user.reload.microsoft_entra_identity).to be_nil
+      end
+
       it 'shows the list of users' do
         sign_in(super_admin, scope: :super_admin)
         get '/super_admin/users'

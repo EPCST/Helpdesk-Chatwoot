@@ -6,7 +6,7 @@ class BaseRefreshOauthTokenService
     return provider_config[:access_token] unless access_token_expired?
 
     refreshed_tokens = refresh_tokens
-    refreshed_tokens[:access_token]
+    refreshed_tokens.fetch('access_token')
   end
 
   def access_token_expired?
@@ -25,8 +25,7 @@ class BaseRefreshOauthTokenService
   def refresh_tokens
     raise 'A refresh_token is not available' if provider_config[:refresh_token].blank?
 
-    oauth_strategy = build_oauth_strategy
-    token_service = build_token_service(oauth_strategy)
+    token_service = build_token_service
 
     new_tokens = token_service.refresh!.to_hash.slice(:access_token, :refresh_token, :expires_at)
 
@@ -35,17 +34,17 @@ class BaseRefreshOauthTokenService
   end
 
   def update_channel_provider_config(new_tokens)
-    channel.provider_config = {
+    channel.provider_config = provider_config.merge(
       access_token: new_tokens[:access_token],
       refresh_token: new_tokens[:refresh_token],
       expires_on: Time.at(new_tokens[:expires_at]).utc.to_s
-    }
+    )
     channel.save!
   end
 
   private
 
-  def build_oauth_strategy
+  def oauth_client
     raise NotImplementedError
   end
 
@@ -54,9 +53,9 @@ class BaseRefreshOauthTokenService
   end
 
   # Builds the token service using OAuth2
-  def build_token_service(oauth_strategy)
+  def build_token_service
     OAuth2::AccessToken.new(
-      oauth_strategy.client,
+      oauth_client,
       provider_config[:access_token],
       refresh_token: provider_config[:refresh_token]
     )

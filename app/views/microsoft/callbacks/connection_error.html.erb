@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= t("outlook.connection_error") %></title>
+  </head>
+  <body>
+    <main>
+      <h1><%= t("outlook.connection_error") %></h1>
+      <p><%= t("outlook.connection_help") %></p>
+      <%= link_to t("outlook.retry"), @retry_path %>
+    </main>
+  </body>
+</html>

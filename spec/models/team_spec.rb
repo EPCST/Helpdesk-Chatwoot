@@ -10,19 +10,39 @@ RSpec.describe Team do
   describe 'name normalization' do
     let(:account) { create(:account) }
 
-    it 'downcases the name' do
-      team = create(:team, account: account, name: 'Customer Support')
-      expect(team.name).to eq('customer support')
+    it 'preserves the given casing, including acronyms' do
+      team = create(:team, account: account, name: 'iOS QA desk')
+      expect(team.reload.name).to eq('iOS QA desk')
     end
 
     it 'strips control characters and surrounding whitespace' do
       team = create(:team, account: account, name: "  Sales\n")
-      expect(team.name).to eq('sales')
+      expect(team.reload.name).to eq('Sales')
     end
 
     it 'removes control characters embedded within the name' do
       team = create(:team, account: account, name: "su\npport")
       expect(team.name).to eq('support')
+    end
+
+    it 'allows a case-only rename of an existing lowercase team' do
+      team = create(:team, account: account, name: 'api support')
+      team.update!(name: 'API Support')
+      expect(team.reload.name).to eq('API Support')
+    end
+
+    it 'rejects case variants in the same account and permits them in another account' do
+      create(:team, account: account, name: 'iOS QA')
+      duplicate = build(:team, account: account, name: 'ios qa')
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors.of_kind?(:name, :taken)).to be(true)
+      expect(build(:team, name: 'ios qa', account: create(:account))).to be_valid
+    end
+
+    it 'enforces case-insensitive uniqueness for writes that bypass validation' do
+      create(:team, account: account, name: 'Support')
+      duplicate = build(:team, account: account, name: 'SUPPORT')
+      expect { described_class.transaction(requires_new: true) { duplicate.save!(validate: false) } }.to raise_error(ActiveRecord::RecordNotUnique)
     end
 
     it 'is invalid when the name reduces to blank after sanitization' do

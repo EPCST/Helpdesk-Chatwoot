@@ -4,6 +4,7 @@ import { ref, computed } from 'vue';
 import microsoftClient from 'dashboard/api/channel/microsoftClient';
 import googleClient from 'dashboard/api/channel/googleClient';
 import SettingsSubPageHeader from '../../../SettingsSubPageHeader.vue';
+import Input from 'dashboard/components-next/input/Input.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 
 import { useAlert } from 'dashboard/composables';
@@ -33,6 +34,7 @@ const props = defineProps({
 });
 
 const isRequestingAuthorization = ref(false);
+const sharedMailbox = ref('');
 
 const client = computed(() => {
   if (props.provider === 'microsoft') {
@@ -45,7 +47,10 @@ const client = computed(() => {
 async function requestAuthorization() {
   try {
     isRequestingAuthorization.value = true;
-    const response = await client.value.generateAuthorization();
+    const address = sharedMailbox.value.trim();
+    const response = await client.value.generateAuthorization(
+      address ? { shared_mailbox: address } : undefined
+    );
     const {
       data: { url },
     } = response;
@@ -65,7 +70,19 @@ async function requestAuthorization() {
       :header-title="title"
       :header-content="description"
     />
-    <form class="mt-6" @submit.prevent="requestAuthorization">
+    <form
+      class="mt-6 flex max-w-lg flex-col items-start gap-4"
+      @submit.prevent="requestAuthorization"
+    >
+      <Input
+        v-if="provider === 'microsoft'"
+        v-model="sharedMailbox"
+        class="w-full"
+        type="email"
+        maxlength="254"
+        :label="$t('INBOX_MGMT.ADD.MICROSOFT.SHARED_MAILBOX')"
+        :message="$t('INBOX_MGMT.ADD.MICROSOFT.SHARED_MAILBOX_HELP')"
+      />
       <NextButton
         :is-loading="isRequestingAuthorization"
         type="submit"

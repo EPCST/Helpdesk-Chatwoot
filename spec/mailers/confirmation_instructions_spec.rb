@@ -57,6 +57,13 @@ RSpec.describe 'Devise::Mailer' do
     context 'when there is an inviter' do
       let(:inviter_val) { create(:user, :administrator, skip_confirmation: true, account: account) }
 
+      it 'links to email confirmation instead of password setup when Microsoft sign-in is required' do
+        allow(MicrosoftEntra).to receive(:required?).and_return(true)
+        message = Devise::Mailer.confirmation_instructions(confirmable_user, 'invite-token', {})
+        expect(message.body.to_s).to include('auth/confirmation?confirmation_token=invite-token')
+        expect(message.body.to_s).not_to include('reset_password_token')
+      end
+
       it 'refers to the inviter and their account' do
         expect(mail_body).to include("You're invited to join #{account.name}")
         expect(mail_body).to include("#{inviter_val.name} invited you to join the #{account.name} workspace on Chatwoot.")

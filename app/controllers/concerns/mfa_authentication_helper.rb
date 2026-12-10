@@ -11,14 +11,14 @@ module MfaAuthenticationHelper
     params[:mfa_setup_token].present?
   end
 
-  def handle_mfa_required(user)
+  def handle_mfa_required(user, sign_in_method: nil)
     render json: {
       mfa_required: true,
-      mfa_token: Mfa::TokenService.new(user: user).generate_token
+      mfa_token: Mfa::TokenService.new(user: user, sign_in_method: sign_in_method).generate_token
     }, status: :partial_content
   end
 
-  def handle_mfa_setup_required(user)
+  def handle_mfa_setup_required(user, sign_in_method: nil)
     enrolled_concurrently = false
     # Same lock as verify_and_activate!: a login racing a finished enrolment
     # must not replace the now-active secret with a fresh one.
@@ -29,11 +29,11 @@ module MfaAuthenticationHelper
         user.enable_two_factor!
       end
     end
-    return handle_mfa_required(user) if enrolled_concurrently
+    return handle_mfa_required(user, sign_in_method: sign_in_method) if enrolled_concurrently
 
     render json: {
       mfa_setup_required: true,
-      mfa_setup_token: Mfa::SetupTokenService.new(user: user).generate_token,
+      mfa_setup_token: Mfa::SetupTokenService.new(user: user, sign_in_method: sign_in_method).generate_token,
       provisioning_url: user.mfa_service.two_factor_provisioning_uri,
       secret: user.otp_secret,
       error: I18n.t('errors.mfa.setup_required')

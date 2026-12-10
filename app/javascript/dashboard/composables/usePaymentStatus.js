@@ -1,3 +1,4 @@
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { computed } from 'vue';
 import { useAccount } from './useAccount';
 import { useAdmin } from './useAdmin';
@@ -24,7 +25,8 @@ export function usePaymentStatus() {
   const canManagePayment = computed(() =>
     isOnChatwootCloud.value
       ? isAdmin.value
-      : currentUser.value.type === 'SuperAdmin'
+      : currentUser.value.type === 'SuperAdmin' &&
+        !isEnterpriseLinkHidden('billing')
   );
 
   return { accountId, isPastDue, canManagePayment, isOnChatwootCloud };

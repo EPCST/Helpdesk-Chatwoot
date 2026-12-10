@@ -1,4 +1,5 @@
 <script setup>
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { computed } from 'vue';
 import { useAccount } from 'dashboard/composables/useAccount';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -89,6 +90,7 @@ const isSelectionMissing = computed(
     >
       {{ $t('AUTOMATION.ADD.FORM.MONITOR.EMPTY') }}
       <RouterLink
+        v-if="!isEnterpriseLinkHidden('conversation_monitors')"
         :to="accountScopedRoute('monitor_reports_index')"
         class="inline-flex text-xs items-center gap-1 text-n-blue-11 underline-offset-2 hover:underline"
       >

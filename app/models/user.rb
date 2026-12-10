@@ -75,6 +75,9 @@ class User < ApplicationRecord
   # work because :validatable in devise overrides this.
   # validates_uniqueness_of :email, scope: :account_id
 
+  normalizes :microsoft_entra_identity, with: ->(identity) { identity.strip.downcase.presence }
+  validates :microsoft_entra_identity, format: { with: MicrosoftEntra::IDENTITY_FORMAT }, uniqueness: true, allow_nil: true
+
   validates :name, presence: true
   validates :email, presence: true
 

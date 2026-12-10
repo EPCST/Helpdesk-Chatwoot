@@ -15,19 +15,19 @@
 
 # ------- Branding Related Config ------- #
 - name: INSTALLATION_NAME
-  value: 'Chatwoot'
+  value: 'Eastwoods Helpdesk'
   display_title: 'Installation Name'
   description: 'The installation wide name that would be used in the dashboard, title etc.'
 - name: LOGO_THUMBNAIL
-  value: '/brand-assets/logo_thumbnail.svg'
+  value: '/brand-assets/eastwoods-helpdesk.png'
   display_title: 'Logo Thumbnail'
   description: 'The thumbnail that would be used for favicon (512px X 512px)'
 - name: LOGO
-  value: '/brand-assets/logo.svg'
+  value: '/brand-assets/eastwoods-helpdesk.png'
   display_title: 'Logo'
   description: 'The logo that would be used on the dashboard, login page etc.'
 - name: LOGO_DARK
-  value: '/brand-assets/logo_dark.svg'
+  value: '/brand-assets/eastwoods-helpdesk.png'
   display_title: 'Logo Dark Mode'
   description: 'The logo that would be used on the dashboard, login page etc. for dark mode'
 - name: BRAND_URL
@@ -39,7 +39,7 @@
   display_title: 'Widget Brand URL'
   description: 'The URL that would be used in the widget under the section “Powered By”'
 - name: BRAND_NAME
-  value: 'Chatwoot'
+  value: 'Eastwoods Helpdesk'
   display_title: 'Brand Name'
   description: 'The name that would be used in emails and the widget'
 - name: TERMS_URL
@@ -58,6 +58,11 @@
 # ------- End of Branding Related Config ------- #
 
 # ------- Signup & Account Related Config ------- #
+- name: REQUIRE_MICROSOFT_SSO
+  display_title: 'Require Microsoft SSO for agent sign-in'
+  value: false
+  type: boolean
+  description: 'Use Microsoft Entra for all new agent sign-ins. Link agents to their Entra identities before enabling. Super Admin has its own sign-in.'
 - name: ENABLE_ACCOUNT_SIGNUP
   display_title: 'Enable Account Signup'
   value: false

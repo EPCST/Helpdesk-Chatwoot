@@ -92,7 +92,7 @@ export default {
             teamId,
           },
         });
-        this.$store.dispatch('teams/get');
+        this.$store.dispatch('teams/get', { refresh: true });
       } catch (error) {
         useAlert(error.message);
       }

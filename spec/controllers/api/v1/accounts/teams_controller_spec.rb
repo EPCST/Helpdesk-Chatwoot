@@ -77,7 +77,7 @@ RSpec.describe 'Teams API', type: :request do
       end
 
       it 'creates a new team when its administrator' do
-        params = { name: 'test-team' }
+        params = { name: 'iOS QA desk' }
 
         post "/api/v1/accounts/#{account.id}/teams",
              params: params,
@@ -86,6 +86,7 @@ RSpec.describe 'Teams API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(response).to conform_schema(200)
+        expect(response.parsed_body.fetch('name')).to eq('iOS QA desk')
         expect(Team.count).to eq(2)
       end
     end

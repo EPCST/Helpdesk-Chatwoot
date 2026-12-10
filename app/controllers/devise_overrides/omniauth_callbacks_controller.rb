@@ -1,5 +1,6 @@
 class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCallbacksController
   include EmailHelper
+  before_action :redirect_to_microsoft_login, only: [:omniauth_success], if: -> { MicrosoftEntra.required? }
 
   SHOPIFY_INSTALL_REDIRECT_PATTERN = %r{\Asettings/integrations/shopify\?shopify_pending_install=([0-9a-f]{32})\z}
 
@@ -24,6 +25,10 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
     return if resource_class.from_email(email).blank?
 
     session['dta.omniauth.auth'] = { 'provider' => 'google_oauth2', 'info' => { 'email' => email } }
+  end
+
+  def redirect_to_microsoft_login
+    redirect_to '/app/login'
   end
 
   def sign_in_user(redirect_url: nil, sso_account_id: nil)

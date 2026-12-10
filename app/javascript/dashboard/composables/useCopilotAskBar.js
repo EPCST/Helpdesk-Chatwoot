@@ -1,3 +1,4 @@
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useConfig } from 'dashboard/composables/useConfig';
 import { usePolicy } from 'dashboard/composables/usePolicy';
@@ -25,6 +26,7 @@ export function useCopilotAskBar() {
 
   const hasCopilot = computed(
     () =>
+      !isEnterpriseLinkHidden(FEATURE_FLAGS.CAPTAIN) &&
       isEnterprise &&
       !shouldShowPaywall(FEATURE_FLAGS.CAPTAIN) &&
       isFeatureFlagEnabled(FEATURE_FLAGS.CAPTAIN) &&

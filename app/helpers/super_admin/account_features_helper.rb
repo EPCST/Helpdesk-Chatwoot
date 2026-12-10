@@ -7,9 +7,15 @@ module SuperAdmin::AccountFeaturesHelper
     account_features.filter { |feature| feature['premium'] }.pluck('name')
   end
 
+  def self.enterprise_link_features
+    Featurable::FEATURE_LIST.select { |feature| feature['premium'] }.pluck('name') +
+      %w[billing captain captain_billing copilot conversation-workflow]
+  end
+
   # The list the dashboard shows its "Learn more" links from (dashboard/helper/featureHelper.js).
   def self.feature_help_urls
-    YAML.safe_load(Rails.root.join('config/feature_help_urls.yml').read).freeze
+    urls = YAML.safe_load(Rails.root.join('config/feature_help_urls.yml').read)
+    ChatwootApp.hide_enterprise_links? ? urls.except(*enterprise_link_features) : urls
   end
 
   def self.feature_icons

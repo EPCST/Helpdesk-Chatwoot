@@ -1,5 +1,5 @@
 class Mfa::TokenService < BaseTokenService
-  pattr_initialize [:user, :token]
+  pattr_initialize [:user, :token, :sign_in_method]
 
   MFA_TOKEN_EXPIRY = 5.minutes
   TOKEN_TYPE = 'mfa_login'.freeze
@@ -26,6 +26,7 @@ class Mfa::TokenService < BaseTokenService
   def build_payload
     {
       user_id: user.id,
+      sign_in_method: sign_in_method,
       token_type: TOKEN_TYPE,
       exp: MFA_TOKEN_EXPIRY.from_now.to_i
     }

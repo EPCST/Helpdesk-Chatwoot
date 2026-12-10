@@ -12,6 +12,20 @@ const validateSSOLoginParams = to => {
 };
 
 export const validateRouteAccess = (to, next, chatwootConfig = {}) => {
+  if (
+    chatwootConfig.allowedLoginMethods &&
+    !chatwootConfig.allowedLoginMethods.includes('email') &&
+    [
+      'auth_signup',
+      'auth_password_edit',
+      'auth_reset_password',
+      'sso_login',
+    ].includes(to.name)
+  ) {
+    next({ name: 'login' });
+    return;
+  }
+
   // Pages with ignoreSession:true would be rendered
   // even if there is an active session
   // Used for confirmation or password reset pages
@@ -70,7 +84,8 @@ export const validateRouteAccess = (to, next, chatwootConfig = {}) => {
   // Disable navigation to SAML login if enterprise is not enabled
   // SAML route has an attribute (requireEnterprise) in it's definition
   const isEnterpriseOnlyPath =
-    chatwootConfig.isEnterprise !== 'true' &&
+    (chatwootConfig.isEnterprise !== 'true' ||
+      chatwootConfig.hiddenEnterpriseFeatures?.length > 0) &&
     to.meta &&
     to.meta.requireEnterprise;
 

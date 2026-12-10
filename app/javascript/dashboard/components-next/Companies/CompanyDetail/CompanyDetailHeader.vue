@@ -1,4 +1,5 @@
 <script setup>
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
@@ -43,6 +44,7 @@ const uiFlags = computed(() => companiesStore.getUIFlags);
 const showRefreshButton = computed(
   () =>
     isAdmin.value &&
+    !isEnterpriseLinkHidden(FEATURE_FLAGS.COMPANY_ENRICHMENT) &&
     globalConfig.value.isCompanyEnrichmentEnabled &&
     Boolean(props.company.domain)
 );

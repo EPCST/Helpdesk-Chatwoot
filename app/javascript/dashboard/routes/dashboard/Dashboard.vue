@@ -1,4 +1,5 @@
 <script>
+import { isEnterpriseLinkHidden } from 'dashboard/helper/enterpriseLinks';
 import { defineAsyncComponent, ref, computed } from 'vue';
 
 import NextSidebar from 'next/sidebar/Sidebar.vue';
@@ -49,6 +50,7 @@ export default {
     useRingingCallsOnLoad();
 
     return {
+      showCopilotLinks: !isEnterpriseLinkHidden('copilot'),
       uiSettings,
       updateUISettings,
       accountId,
@@ -156,12 +158,12 @@ export default {
       </UpgradePage>
       <template v-if="!showUpgradePage">
         <router-view />
-        <CopilotLauncher />
+        <CopilotLauncher v-if="showCopilotLinks" />
         <MobileSidebarLauncher
           :is-mobile-sidebar-open="isMobileSidebarOpen"
           @toggle="toggleMobileSidebar"
         />
-        <CopilotContainer />
+        <CopilotContainer v-if="showCopilotLinks" />
         <FloatingCallWidget v-if="hasActiveCall || hasIncomingCall" />
       </template>
       <CommandBar :is-paywalled="isAccountPaywalled" />

@@ -90,8 +90,9 @@ COPY . /app
 # https://github.com/chatwoot/chatwoot/issues/701
 RUN mkdir -p /app/log
 
-# generate production assets if production environment
+# Microsoft agent sign-in uses deployment settings that Coolify can also pass to the build.
 RUN if [ "$RAILS_ENV" = "production" ]; then \
+  unset MICROSOFT_ENTRA_TENANT_ID MICROSOFT_ENTRA_CLIENT_ID MICROSOFT_ENTRA_CLIENT_SECRET && \
   SECRET_KEY_BASE=precompile_placeholder RAILS_LOG_TO_STDOUT=enabled bundle exec rake assets:precompile \
   && rm -rf spec tests node_modules tmp/cache; \
   fi

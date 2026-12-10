@@ -1,4 +1,5 @@
 class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
+  include MicrosoftSignInPolicy
   include MfaAuthenticationHelper
   include DeviceVerificationGuard
   include ImpersonationLogging
@@ -11,6 +12,8 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   # same credentials a header-only request would authenticate with.
   before_action :merge_credential_headers, only: [:create]
   before_action :process_sso_auth_token, only: [:create]
+
+  before_action :enforce_microsoft_sign_in, only: [:create], if: -> { MicrosoftEntra.required? }
 
   def new
     redirect_to login_page_url(error: 'access-denied')
@@ -37,6 +40,18 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   end
 
   private
+
+  def enforce_microsoft_sign_in
+    # A continuation has priority over any other credentials supplied alongside it in create.
+    challenge = params[:mfa_setup_token].presence || params[:mfa_token].presence
+    if challenge
+      return if BaseTokenService.new(token: challenge).decode_token[:sign_in_method] == 'microsoft_entra'
+    elsif @microsoft_entra
+      return
+    end
+
+    require_microsoft_sign_in
+  end
 
   def render_create_error_not_confirmed
     render_error(
@@ -79,7 +94,11 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   def challenge_microsoft_mfa
     return render_create_error_bad_credentials unless @resource.consume_sso_auth_token(params[:sso_auth_token])
 
-    @resource.mfa_enabled? ? handle_mfa_required(@resource) : handle_mfa_setup_required(@resource)
+    if @resource.mfa_enabled?
+      handle_mfa_required(@resource, sign_in_method: 'microsoft_entra')
+    else
+      handle_mfa_setup_required(@resource, sign_in_method: 'microsoft_entra')
+    end
   end
 
   def login_page_url(error: nil)
@@ -109,7 +128,7 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   end
 
   def process_sso_auth_token
-    return if params[:email].blank?
+    return if params[:email].blank? || params[:sso_auth_token].blank?
 
     user = User.from_email(params[:email])
     purpose = user&.sso_auth_token_purpose(params[:sso_auth_token])

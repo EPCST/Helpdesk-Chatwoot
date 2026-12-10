@@ -89,6 +89,8 @@ en:
     reset_password_saml_user: This account uses SAML authentication. Password reset is not available. Please contact your administrator.
     login_saml_user: This account uses SAML authentication. Please sign in through your organization's SAML provider.
     saml_not_available: SAML authentication is not available in this installation.
+    microsoft_sign_in_required: 'Sign in with Microsoft to access the dashboard.'
+    configure_microsoft_sign_in: 'requires a configured Microsoft Entra app. Set the tenant ID, client ID and client secret first.'
     mfa_sign_in_required: Two-factor authentication is required for your account. Sign in to continue.
     inbox_deletetion_response: Your inbox deletion request will be processed in some time.
 

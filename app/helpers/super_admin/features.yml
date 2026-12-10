@@ -55,6 +55,13 @@ captain:
   config_key: 'captain'
   enterprise: true
 
+agent_sign_in:
+  name: 'Agent sign-in'
+  description: 'Manage how agents sign in to the dashboard.'
+  enabled: true
+  icon: 'i-lucide-key-round'
+  config_key: 'agent_sign_in'
+
 # ------- Communication Channels ------- #
 live_chat:
   name: 'Live Chat'

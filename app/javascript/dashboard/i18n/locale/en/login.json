@@ -16,6 +16,7 @@
       "UNAUTH": "Username or password is incorrect. Please try again."
     },
     "OAUTH": {
+      "MICROSOFT_UNAVAILABLE": "Microsoft sign-in is unavailable. Contact your administrator.",
       "MICROSOFT_LOGIN": "Sign in with Microsoft",
       "MICROSOFT_FAILED": "Microsoft sign-in could not be completed. Try again or ask your administrator to check your account link.",
       "GOOGLE_LOGIN": "Login with Google",

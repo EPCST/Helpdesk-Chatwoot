@@ -12,6 +12,10 @@ module MicrosoftEntra
     tenant_id.match?(GUID_FORMAT) && ENV['MICROSOFT_ENTRA_CLIENT_ID'].present? && ENV['MICROSOFT_ENTRA_CLIENT_SECRET'].present?
   end
 
+  def self.required?
+    GlobalConfig.get_value('REQUIRE_MICROSOFT_SSO').to_s == 'true'
+  end
+
   def self.user_for(auth)
     return unless configured? && auth&.provider == 'microsoft_entra'
     return if auth.dig('credentials', 'id_token').blank?

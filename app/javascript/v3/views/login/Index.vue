@@ -108,6 +108,9 @@ export default {
     allowedLoginMethods() {
       return window.chatwootConfig.allowedLoginMethods || ['email'];
     },
+    showPasswordLogin() {
+      return this.allowedLoginMethods.includes('email');
+    },
     showMicrosoftLogin() {
       return this.allowedLoginMethods.includes('microsoft_entra');
     },
@@ -423,7 +426,10 @@ export default {
       <h2 class="mt-6 text-3xl font-medium text-center text-n-slate-12">
         {{ replaceInstallationName($t('LOGIN.TITLE')) }}
       </h2>
-      <p v-if="showSignupLink" class="mt-3 text-sm text-center text-n-slate-11">
+      <p
+        v-if="showPasswordLogin && showSignupLink"
+        class="mt-3 text-sm text-center text-n-slate-11"
+      >
         {{ $t('COMMON.OR') }}
         <router-link :to="signupRoute" class="lowercase text-link text-n-brand">
           {{ $t('LOGIN.CREATE_NEW_ACCOUNT') }}
@@ -472,7 +478,7 @@ export default {
         'animate-wiggle': loginApi.hasErrored,
       }"
     >
-      <div v-if="!email">
+      <div v-if="!email || !ssoAuthToken">
         <div class="flex flex-col gap-4">
           <MicrosoftLoginButton v-if="showMicrosoftLogin" />
           <GoogleOAuthButton
@@ -494,13 +500,23 @@ export default {
               </span>
             </router-link>
           </div>
+          <p v-if="!allowedLoginMethods.length" class="text-sm text-n-slate-11">
+            {{ $t('LOGIN.OAUTH.MICROSOFT_UNAVAILABLE') }}
+          </p>
           <SimpleDivider
-            v-if="showMicrosoftLogin || showGoogleOAuth || showSamlLogin"
+            v-if="
+              showPasswordLogin &&
+              (showMicrosoftLogin || showGoogleOAuth || showSamlLogin)
+            "
             :label="$t('COMMON.OR')"
             class="uppercase"
           />
         </div>
-        <form class="space-y-5" @submit.prevent="submitFormLogin">
+        <form
+          v-if="showPasswordLogin"
+          class="space-y-5"
+          @submit.prevent="submitFormLogin"
+        >
           <FormInput
             v-model="credentials.email"
             name="email_address"

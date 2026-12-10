@@ -43,6 +43,7 @@ class InstallationConfig < ApplicationRecord
   validates :name, presence: true
   validate :saml_sso_users_check, if: -> { name == 'ENABLE_SAML_SSO_LOGIN' }
   validate :mobile_app_version_format, if: -> { name.in?(MOBILE_APP_VERSION_CONFIG_KEYS) }
+  validate :microsoft_sign_in_configured, if: -> { name == 'REQUIRE_MICROSOFT_SSO' }
   validate :instagram_login_method, if: -> { name == 'INSTAGRAM_LOGIN_METHOD' }
 
   # TODO: Get rid of default scope
@@ -64,6 +65,13 @@ class InstallationConfig < ApplicationRecord
   end
 
   private
+
+  def microsoft_sign_in_configured
+    return errors.add(:value, :inclusion) unless %w[true false].include?(value.to_s)
+    return unless value.to_s == 'true' && !MicrosoftEntra.configured?
+
+    errors.add(:value, I18n.t('messages.configure_microsoft_sign_in'))
+  end
 
   def instagram_login_method
     return if value.blank? || %w[instagram_login unified_login].include?(value)

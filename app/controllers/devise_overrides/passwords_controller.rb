@@ -1,9 +1,11 @@
 class DeviseOverrides::PasswordsController < Devise::PasswordsController
+  include MicrosoftSignInPolicy
   include AuthHelper
   include MfaAuthenticationHelper
 
   INVITATION_RESET_PASSWORD_WITHIN = 7.days
 
+  before_action :require_microsoft_sign_in, if: -> { MicrosoftEntra.required? }
   skip_before_action :require_no_authentication, raise: false
   skip_before_action :authenticate_user!, raise: false
 

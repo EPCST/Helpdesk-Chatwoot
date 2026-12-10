@@ -14,6 +14,7 @@ class DeviseOverrides::ConfirmationsController < Devise::ConfirmationsController
   private
 
   def render_confirmation_success
+    return render json: { redirect_url: '/app/login' } if MicrosoftEntra.required?
     return render_mfa_sign_in_required if mfa_sign_in_required?(@confirmable)
 
     send_auth_headers(@confirmable)

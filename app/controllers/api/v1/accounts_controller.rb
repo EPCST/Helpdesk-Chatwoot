@@ -1,5 +1,6 @@
 class Api::V1::AccountsController < Api::BaseController
   include AuthHelper
+  include MicrosoftSignInPolicy
   include MfaEnforcementGuard
 
   skip_before_action :authenticate_user!, :set_current_user, :handle_with_exception,
@@ -154,6 +155,8 @@ class Api::V1::AccountsController < Api::BaseController
   end
 
   def check_signup_enabled
+    return require_microsoft_sign_in if MicrosoftEntra.required? && !current_user
+
     return if GlobalConfigService.account_signup_enabled? || pending_shopify_signup?
 
     raise ActionController::RoutingError, 'Not Found'

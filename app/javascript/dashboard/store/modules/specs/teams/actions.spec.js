@@ -38,6 +38,15 @@ describe('#actions', () => {
         [SET_TEAM_UI_FLAG, { isFetching: false }],
       ]);
     });
+    it('fetches saved team names directly when refreshing after an edit', async () => {
+      const savedTeams = [{ ...teamsList[1], name: 'iOS qa Desk' }];
+      axios.get = vi.fn().mockResolvedValue({ data: savedTeams });
+
+      await actions.get({ commit }, { refresh: true });
+
+      expect(axios.get.mock.calls).toEqual([['/api/v1/teams']]);
+      expect(commit).toHaveBeenCalledWith(SET_TEAMS, savedTeams);
+    });
     it('sends correct actions if API is error', async () => {
       axios.get.mockRejectedValue({ message: 'Incorrect header' });
       await expect(actions.get({ commit })).rejects.toThrow(Error);

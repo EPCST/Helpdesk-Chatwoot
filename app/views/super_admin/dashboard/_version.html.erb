@@ -1,0 +1,20 @@
+<%
+  version = Chatwoot.config[:version]
+  latest_version = begin
+    Redis::Alfred.get(Redis::Alfred::LATEST_CHATWOOT_VERSION).presence
+  rescue Redis::BaseConnectionError
+    nil
+  end
+  update_available = latest_version && Gem::Version.new(latest_version) > Gem::Version.new(version)
+  release_notes = t("super_admin.navigation.release_notes")
+  update_label = t("super_admin.navigation.update_available", version: latest_version) if update_available
+%>
+<%= link_to "https://github.com/chatwoot/chatwoot/releases/tag/v#{version}", target: "_blank", rel: "noopener noreferrer",
+            class: "inline-flex items-center gap-1 text-n-blue-11 hover:underline", title: update_label || release_notes,
+            aria: { label: ["v#{version}", release_notes, update_label].compact.join(", ") } do %>
+  v<%= version %>
+  <span class="i-lucide-external-link size-3" aria-hidden="true"></span>
+  <% if update_available %>
+    <span class="size-1.5 rounded-full bg-n-amber-9" aria-hidden="true"></span>
+  <% end %>
+<% end %>

@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useBranding } from 'shared/composables/useBranding';
 import { toPng } from 'html-to-image';
 
 const props = defineProps({
@@ -25,6 +26,7 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 
 const { t } = useI18n();
+const { replaceInstallationName } = useBranding();
 
 const isGenerating = ref(false);
 const shareImageUrl = ref(null);
@@ -89,13 +91,13 @@ const generateImage = async () => {
     ctx.font = 'normal 16px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(
-      t('YEAR_IN_REVIEW.SHARE_MODAL.BRANDING'),
+      replaceInstallationName(t('YEAR_IN_REVIEW.SHARE_MODAL.BRANDING')),
       borderSize,
       img.height + borderSize + 35
     );
 
     const logo = new Image();
-    logo.src = '/brand-assets/logo.svg';
+    logo.src = '/brand-assets/eastwoods-helpdesk.png';
     await new Promise(resolve => {
       logo.onload = resolve;
     });
@@ -122,7 +124,7 @@ const downloadImage = () => {
 
   const link = document.createElement('a');
   link.href = shareImageUrl.value;
-  link.download = `chatwoot-year-in-review-${props.year}.png`;
+  link.download = `year-in-review-${props.year}.png`;
   link.click();
 };
 
@@ -132,7 +134,7 @@ const shareImage = async () => {
   try {
     const response = await fetch(shareImageUrl.value);
     const blob = await response.blob();
-    const file = new File([blob], `chatwoot-year-in-review-${props.year}.png`, {
+    const file = new File([blob], `year-in-review-${props.year}.png`, {
       type: 'image/png',
     });
 
@@ -145,7 +147,9 @@ const shareImage = async () => {
         title: t('YEAR_IN_REVIEW.SHARE_MODAL.SHARE_TITLE', {
           year: props.year,
         }),
-        text: t('YEAR_IN_REVIEW.SHARE_MODAL.SHARE_TEXT', { year: props.year }),
+        text: replaceInstallationName(
+          t('YEAR_IN_REVIEW.SHARE_MODAL.SHARE_TEXT', { year: props.year })
+        ),
         files: [file],
       });
       return;

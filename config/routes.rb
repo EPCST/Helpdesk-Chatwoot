@@ -215,7 +215,7 @@ Rails.application.routes.draw do
               resources :messages, only: [:index, :create, :destroy, :update] do
                 post :auto_translate, on: :collection if ChatwootApp.enterprise?
                 member do
-                  post :translate
+                  post :translate if ChatwootApp.enterprise? || Integrations::App.installed?('google_translate')
                   post :retry
                 end
               end
@@ -467,9 +467,11 @@ Rails.application.routes.draw do
 
           resources :webhooks, only: [:index, :create, :update, :destroy]
           namespace :integrations do
-            resource :stripe, controller: 'stripe', only: [:show, :destroy] do
-              post :auth
-              get :customer
+            if Integrations::App.installed?('stripe')
+              resource :stripe, controller: 'stripe', only: [:show, :destroy] do
+                post :auth
+                get :customer
+              end
             end
             resources :apps, only: [:index, :show]
             resources :hooks, only: [:show, :create, :update, :destroy] do
@@ -766,15 +768,17 @@ Rails.application.routes.draw do
   post 'webhooks/instagram', to: 'webhooks/instagram#events'
   post 'webhooks/tiktok', to: 'webhooks/tiktok#events'
   post 'webhooks/shopify/accounts/:account_id', to: 'webhooks/shopify#events'
-  post 'webhooks/stripe_app', to: 'webhooks/stripe_app#events'
   post 'webhooks/shopify', to: 'webhooks/shopify#events'
 
   namespace :twitter do
     resource :callback, only: [:show]
   end
 
-  namespace :stripe do
-    resource :callback, only: [:show]
+  if Integrations::App.installed?('stripe')
+    post 'webhooks/stripe_app', to: 'webhooks/stripe_app#events'
+    namespace :stripe do
+      resource :callback, only: [:show]
+    end
   end
   namespace :linear do
     resource :callback, only: [:show]

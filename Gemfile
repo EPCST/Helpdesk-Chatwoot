@@ -73,10 +73,6 @@ gem 'redis-namespace'
 # super fast record imports in bulk
 gem 'activerecord-import'
 
-gem 'searchkick'
-gem 'opensearch-ruby'
-gem 'faraday_middleware-aws-sigv4'
-
 ##--- gems for server & infra configuration ---##
 gem 'dotenv-rails', '>= 3.0.0'
 gem 'foreman'
@@ -116,18 +112,10 @@ gem 'twitty', '~> 0.1.5'
 gem 'koala'
 # slack client
 gem 'slack-ruby-client', '~> 2.7.0'
-# for dialogflow integrations
-gem 'google-cloud-dialogflow-v2', '>= 0.24.0'
-gem 'grpc'
-# Translate integrations
-# 'google-cloud-translate' gem depends on faraday 2.0 version
-# this dependency breaks the slack-ruby-client gem
-gem 'google-cloud-translate-v3', '>= 0.7.0'
 
 ##-- apm and error monitoring ---#
 # loaded only when environment variables are set.
 # ref application.rb
-gem 'datadog', '~> 2.0', require: false
 gem 'elastic-apm', require: false
 gem 'newrelic_rpm', require: false
 gem 'newrelic-sidekiq-metrics', '>= 1.6.2', require: false
@@ -173,9 +161,6 @@ gem 'working_hours'
 # full text search for articles
 gem 'pg_search'
 
-# Subscriptions, Billing
-gem 'stripe', '~> 18.0'
-
 ## - helper gems --##
 ## to populate db with sample data
 gem 'faker'
@@ -186,29 +171,19 @@ gem 'lograge', '~> 0.14.0', require: false
 # worked with microsoft refresh token
 gem 'omniauth-oauth2'
 
-gem 'audited', '~> 5.8'
-
 # need for google auth
 gem 'omniauth', '>= 2.1.2'
 gem 'omniauth_openid_connect', '~> 0.8.2'
-gem 'omniauth-saml'
 gem 'omniauth-google-oauth2', '>= 1.1.3'
 gem 'omniauth-rails_csrf_protection', '~> 1.0', '>= 1.0.2'
 
-## Gems for reponse bot
-# adds cosine similarity to postgres using vector extension
+# The shared database schema uses vector columns in both editions.
 gem 'neighbor'
 gem 'pgvector'
-# Convert Website HTML to Markdown
-gem 'reverse_markdown'
 
 gem 'iso-639'
-gem 'ruby-openai'
-gem 'ai-agents', '~> 0.15.0'
 
 gem 'ruby_llm', '~> 2.1.1'
-
-gem 'cld3', '~> 3.7'
 
 # OpenTelemetry for LLM observability
 gem 'opentelemetry-sdk'
@@ -216,7 +191,27 @@ gem 'opentelemetry-exporter-otlp'
 
 gem 'shopify_api'
 
-gem 'firecrawl-sdk', '~> 1.0', require: 'firecrawl'
+group :enterprise do
+  gem 'searchkick'
+  gem 'opensearch-ruby'
+  gem 'faraday_middleware-aws-sigv4'
+  gem 'audited', '~> 5.8'
+  gem 'omniauth-saml'
+  gem 'reverse_markdown'
+  gem 'ruby-openai'
+  gem 'ai-agents', '~> 0.15.0'
+  gem 'cld3', '~> 3.7'
+  gem 'firecrawl-sdk', '~> 1.0', require: 'firecrawl'
+end
+
+# Integrations omitted from the Eastwoods production image.
+group :optional_integrations do
+  gem 'google-cloud-dialogflow-v2', '>= 0.24.0'
+  gem 'grpc'
+  gem 'google-cloud-translate-v3', '>= 0.7.0'
+  gem 'datadog', '~> 2.0', require: false
+  gem 'stripe', '~> 18.0'
+end
 
 ### Gems required only in specific deployment environments ###
 ##############################################################

@@ -56,7 +56,7 @@ class HookListener < BaseListener
   end
 
   def supported_hook_event?(hook, event_name)
-    return false if hook.disabled?
+    return false if hook.disabled? || !Integrations::App.installed?(hook.app_id)
 
     supported_events_map = {
       'slack' => ['message.created', 'message.updated'],

@@ -7,6 +7,16 @@ RSpec.describe Integrations::App do
 
   before { allow(Integrations::Openai::KeyValidator).to receive(:valid?).and_return(true) }
 
+  describe '.installed' do
+    it 'omits integrations whose SDK is absent from the bundle' do
+      allow(Gem).to receive(:loaded_specs).and_return(Gem.loaded_specs.except('stripe', 'google-cloud-dialogflow-v2', 'google-cloud-translate-v3'))
+
+      ids = apps.installed.map(&:id)
+      expect(ids).to include('webhook')
+      expect(ids & %w[stripe dialogflow google_translate]).to be_empty
+    end
+  end
+
   describe '#name' do
     let(:app_name) { 'slack' }
 

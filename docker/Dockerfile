@@ -75,20 +75,19 @@ COPY Gemfile Gemfile.lock ./
 RUN apk update && apk add --no-cache build-base musl ruby-full ruby-dev gcc make musl-dev openssl openssl-dev g++ linux-headers xz vips
 RUN bundle config set --local force_ruby_platform true
 
-# Do not install development or test gems in production
-RUN if [ "$RAILS_ENV" = "production" ]; then \
-  bundle config set without 'development test'; bundle install -j 4 -r 3; \
-  else bundle install -j 4 -r 3; \
-  fi
+# BUNDLE_WITHOUT selects the dependencies for this image.
+RUN bundle install -j 4 -r 3
 
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm i
+RUN pnpm install --frozen-lockfile --prod=false
 
 COPY . /app
 
 # creating a log directory so that image wont fail when RAILS_LOG_TO_STDOUT is false
 # https://github.com/chatwoot/chatwoot/issues/701
-RUN mkdir -p /app/log
+ARG CW_EDITION
+ENV VITE_RUBY_SKIP_ASSETS_PRECOMPILE_INSTALL=true
+RUN mkdir -p /app/log && if [ "$CW_EDITION" = "ce" ]; then rm -rf enterprise spec/enterprise; fi
 
 # Microsoft agent sign-in uses deployment settings that Coolify can also pass to the build.
 RUN if [ "$RAILS_ENV" = "production" ]; then \
@@ -138,7 +137,6 @@ ENV BUNDLE_PATH="/gems"
 
 # apk upgrade picks up Alpine security fixes released after the base image
 RUN apk update && apk upgrade --no-cache && apk add --no-cache \
-  build-base \
   openssl \
   tzdata \
   postgresql-client \
@@ -154,7 +152,7 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/
 COPY --from=node-modules /usr/local/lib/node_modules /usr/local/lib/node_modules
 
 RUN if [ "$RAILS_ENV" != "production" ]; then \
-  apk add --no-cache curl \
+  apk add --no-cache build-base curl \
   && ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
   && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
   && npm install -g pnpm@${PNPM_VERSION} \

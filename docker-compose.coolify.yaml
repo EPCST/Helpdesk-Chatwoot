@@ -3,6 +3,8 @@ x-helpdesk: &helpdesk
     context: .
     dockerfile: docker/Dockerfile
     args:
+      CW_EDITION: ce
+      BUNDLE_WITHOUT: development:test:enterprise:optional_integrations
       SOURCE_COMMIT: ${SOURCE_COMMIT:-}
   env_file: .env
   environment:

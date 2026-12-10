@@ -120,6 +120,7 @@ class Integrations::Hook < ApplicationRecord
   end
 
   def feature_allowed?
+    return false unless Integrations::App.installed?(app_id)
     return true if app.blank?
 
     flag = app.params[:feature_flag]
@@ -147,7 +148,7 @@ class Integrations::Hook < ApplicationRecord
   end
 
   def ensure_feature_enabled
-    return if shopify? && disabled?
+    return if disabled? && (shopify? || (persisted? && !Integrations::App.installed?(app_id)))
 
     errors.add(:feature_flag, 'Feature not enabled') unless feature_allowed?
   end
@@ -217,7 +218,7 @@ class Integrations::Hook < ApplicationRecord
   end
 
   def settings_changed_or_enabling?
-    new_record? || will_save_change_to_settings? || will_save_change_to_status?(to: 'enabled')
+    Integrations::App.installed?(app_id) && (new_record? || will_save_change_to_settings? || will_save_change_to_status?(to: 'enabled'))
   end
 
   def validate_dialogflow_configuration

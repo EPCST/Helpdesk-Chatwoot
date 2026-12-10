@@ -6,13 +6,13 @@ require 'rails/all'
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
-Bundler.require(*Rails.groups)
+Bundler.require(*Rails.groups, *(%i[enterprise optional_integrations] - Bundler.settings[:without]))
 
 ## Load the specific APM agent
 # We rely on DOTENV to load the environment variables
 # We need these environment variables to load the specific APM agent
 Dotenv::Rails.load
-require 'datadog' if ENV.fetch('DD_TRACE_AGENT_URL', false).present?
+require 'datadog' if Gem.loaded_specs.key?('datadog') && ENV['DD_TRACE_AGENT_URL'].present?
 require 'elastic-apm' if ENV.fetch('ELASTIC_APM_SECRET_TOKEN', false).present?
 require 'scout_apm' if ENV.fetch('SCOUT_KEY', false).present?
 

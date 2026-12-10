@@ -15,6 +15,14 @@ RSpec.describe HookJob do
       .on_queue('medium')
   end
 
+  it 'skips a previously queued job when its integration is no longer installed' do
+    hook = create(:integrations_hook, :dialogflow, account: account, inbox: inbox)
+    allow(Integrations::App).to receive(:installed?).with('dialogflow').and_return(false)
+
+    expect(Integrations::Dialogflow::ProcessorService).not_to receive(:new)
+    described_class.perform_now(hook, event_name, event_data)
+  end
+
   context 'when the hook is disabled' do
     it 'does not execute the job' do
       hook = create(:integrations_hook, status: 'disabled', account: account)

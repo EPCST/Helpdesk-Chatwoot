@@ -75,6 +75,18 @@ RSpec.describe Integrations::Hook do
     end
   end
 
+  it 'lets an administrator retire existing Dialogflow hooks after the SDK is removed' do
+    account = create(:account)
+    first_hook = create(:integrations_hook, :dialogflow, account: account, inbox: create(:inbox, account: account))
+    create(:integrations_hook, :dialogflow, account: account, inbox: create(:inbox, account: account))
+    allow(Gem).to receive(:loaded_specs).and_return(Gem.loaded_specs.except('google-cloud-dialogflow-v2'))
+
+    expect(first_hook.reload.inbox.external_bot_active?).to be(false)
+    expect(first_hook.update(status: :disabled)).to be(true)
+    expect(first_hook.update(status: :enabled)).to be(false)
+    expect(first_hook.reload).to be_disabled
+  end
+
   describe 'Shopify shop identity' do
     let(:account) { create(:account) }
 

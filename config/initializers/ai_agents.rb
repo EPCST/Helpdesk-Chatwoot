@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+return unless Gem.loaded_specs.key?('ai-agents')
+
 require 'agents'
 
 Rails.application.config.after_initialize do

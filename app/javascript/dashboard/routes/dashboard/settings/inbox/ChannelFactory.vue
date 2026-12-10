@@ -5,6 +5,7 @@ import Website from './channels/Website.vue';
 import Twitter from './channels/Twitter.vue';
 import Api from './channels/Api.vue';
 import Email from './channels/Email.vue';
+import Microsoft from './channels/emailChannels/Microsoft.vue';
 import Sms from './channels/Sms.vue';
 import Whatsapp from './channels/Whatsapp.vue';
 import WhatsappCall from './channels/WhatsappCall.vue';
@@ -20,6 +21,7 @@ const channelViewList = {
   twitter: Twitter,
   api: Api,
   email: Email,
+  microsoft: Microsoft,
   sms: Sms,
   whatsapp: Whatsapp,
   whatsapp_call: WhatsappCall,

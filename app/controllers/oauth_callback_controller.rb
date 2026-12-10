@@ -1,5 +1,8 @@
 class OauthCallbackController < ApplicationController
   def show
+    account
+    return handle_oauth_error if params[:error].present?
+
     @response = oauth_client.auth_code.get_token(
       oauth_code,
       redirect_uri: "#{base_url}/#{provider_name}/callback"
@@ -8,10 +11,14 @@ class OauthCallbackController < ApplicationController
     handle_response
   rescue StandardError => e
     ChatwootExceptionTracker.new(e).capture_exception
-    redirect_to '/'
+    handle_oauth_error
   end
 
   private
+
+  def handle_oauth_error
+    redirect_to '/'
+  end
 
   def handle_response
     inbox, already_exists = find_or_create_inbox
@@ -41,7 +48,7 @@ class OauthCallbackController < ApplicationController
   end
 
   def find_channel_by_email
-    Channel::Email.find_by(email: users_data['email'], account: account)
+    Channel::Email.find_by(email: mailbox_email, account: account)
   end
 
   def update_channel(channel_email)
@@ -49,12 +56,20 @@ class OauthCallbackController < ApplicationController
                             imap_login: imap_login_identity, imap_address: imap_address,
                             imap_port: '993', imap_enabled: true,
                             provider: provider_name,
-                            provider_config: {
-                              access_token: parsed_body['access_token'],
-                              refresh_token: parsed_body['refresh_token'],
-                              expires_on: (Time.current.utc + 1.hour).to_s
-                            }
+                            provider_config: oauth_config
                           })
+  end
+
+  def oauth_config
+    { access_token: parsed_body.fetch('access_token'), refresh_token: parsed_body['refresh_token'], expires_on: 1.hour.from_now.utc.to_s }
+  end
+
+  def mailbox_email
+    users_data['email']
+  end
+
+  def inbox_name
+    users_data['name'] || fallback_name
   end
 
   # Identity used as the IMAP/SMTP login (SASL XOAUTH2 `user=` field). Defaults to the
@@ -74,13 +89,9 @@ class OauthCallbackController < ApplicationController
 
   def create_channel_with_inbox
     ActiveRecord::Base.transaction do
-      channel_email = Channel::Email.create!(email: users_data['email'], account: account)
+      channel_email = Channel::Email.create!(email: mailbox_email, account: account)
 
-      account.inboxes.create!(
-        account: account,
-        channel: channel_email,
-        name: users_data['name'] || fallback_name
-      )
+      channel_email.create_inbox!(account: account, name: inbox_name)
       channel_email
     end
   end

@@ -2,11 +2,10 @@
 class Google::RefreshOauthTokenService < BaseRefreshOauthTokenService
   private
 
-  # Builds the OAuth strategy for Microsoft Graph
-  def build_oauth_strategy
+  def oauth_client
     app_id = GlobalConfigService.load('GOOGLE_OAUTH_CLIENT_ID', nil)
     app_secret = GlobalConfigService.load('GOOGLE_OAUTH_CLIENT_SECRET', nil)
 
-    OmniAuth::Strategies::GoogleOauth2.new(nil, app_id, app_secret)
+    OmniAuth::Strategies::GoogleOauth2.new(nil, app_id, app_secret).client
   end
 end

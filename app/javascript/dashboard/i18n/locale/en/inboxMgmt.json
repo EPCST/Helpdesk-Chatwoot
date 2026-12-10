@@ -680,7 +680,9 @@
       },
       "MICROSOFT": {
         "TITLE": "Microsoft Email",
-        "DESCRIPTION": "Click on the Sign in with Microsoft button to get started. You will redirected to the email sign in page. Once you accept the requested permissions, you would be redirected back to the inbox creation step.",
+        "DESCRIPTION": "Sign in with the Microsoft account that has access to the mailbox.",
+        "SHARED_MAILBOX": "Shared mailbox address (optional)",
+        "SHARED_MAILBOX_HELP": "Enter the shared mailbox to receive its email. Leave this blank to connect your own mailbox.",
         "EMAIL_PLACEHOLDER": "Enter email address",
         "SIGN_IN": "Sign in with Microsoft",
         "ERROR_MESSAGE": "There was an error connecting to Microsoft, please try again"

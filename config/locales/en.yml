@@ -40,6 +40,11 @@ en:
       types:
         contacts: contact
         conversations: conversation
+  outlook:
+    invalid_shared_mailbox: 'Enter a valid shared mailbox email address.'
+    connection_error: 'Outlook could not connect this inbox'
+    connection_help: 'Check the mailbox address and sign in with an account that can open it. Shared mailboxes require Full Access and IMAP access in Exchange.'
+    retry: 'Return to inbox setup'
   instagram:
     no_accounts: 'No Instagram accounts were shared. Connect again and select an Instagram professional account.'
     connection_expired: 'This Instagram connection has expired. Please start again.'

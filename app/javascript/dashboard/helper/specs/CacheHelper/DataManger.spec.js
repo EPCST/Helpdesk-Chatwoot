@@ -87,6 +87,19 @@ describe('DataManager', () => {
   });
 
   describe('replace', () => {
+    it('commits overlapping inbox refreshes as complete snapshots', async () => {
+      const shared = { id: 1, name: 'Support' };
+      const first = [shared, { id: 2, name: 'Sales' }];
+      const second = [shared, { id: 3, name: 'Billing' }];
+
+      await Promise.all([
+        dataManager.replace({ modelName: 'inbox', data: first }),
+        dataManager.replace({ modelName: 'inbox', data: second }),
+      ]);
+
+      expect(await dataManager.get({ modelName: 'inbox' })).toEqual(second);
+    });
+
     it('should replace existing data in the specified model', async () => {
       const inboxData = [
         { id: 1, name: 'inbox-1' },

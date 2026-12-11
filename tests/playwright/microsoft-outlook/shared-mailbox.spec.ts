@@ -64,6 +64,25 @@ test('connects a shared Outlook inbox as a delegate after a denied mailbox is co
     await expect(
       page.getByText('delegate@example.test', { exact: true })
     ).toHaveCount(0);
+    await page
+      .locator(
+        `a[href="/app/accounts/${accountId}/settings/inboxes/${inboxId}"]`
+      )
+      .click();
+    await page.getByText('Configuration', { exact: true }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/settings/inboxes/${inboxId}/configuration$`)
+    );
+    const enableSmtp = page.getByRole('checkbox', {
+      name: 'Enable SMTP configuration for this inbox',
+    });
+    await enableSmtp.check();
+    await expect(
+      page.getByPlaceholder('Address (Eg: smtp.gmail.com)')
+    ).toBeVisible();
+    await expect(
+      page.getByText('Enable IMAP configuration for this inbox')
+    ).toHaveCount(0);
     expect(errors).toEqual([]);
   } finally {
     await settings.deleteInbox(accountId, inboxId);

@@ -1,6 +1,7 @@
 import { shallowMount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import ConfigurationPage from '../ConfigurationPage.vue';
+import ImapSettings from '../../ImapSettings.vue';
 import SmtpSettings from '../../SmtpSettings.vue';
 
 vi.mock('dashboard/composables', () => ({
@@ -42,6 +43,14 @@ const mountComponent = inbox =>
   });
 
 describe('ConfigurationPage', () => {
+  it('shows only outbound SMTP settings for a Microsoft email inbox', () => {
+    const inbox = { channel_type: 'Channel::Email', provider: 'microsoft' };
+    const wrapper = mountComponent(inbox);
+
+    expect(wrapper.getComponent(SmtpSettings).props('inbox')).toEqual(inbox);
+    expect(wrapper.findComponent(ImapSettings).exists()).toBe(false);
+  });
+
   it.each([false, true])(
     'shows SMTP settings for email inboxes when IMAP is %s',
     imapEnabled => {

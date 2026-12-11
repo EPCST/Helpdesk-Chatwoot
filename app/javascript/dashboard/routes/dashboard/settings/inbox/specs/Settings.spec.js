@@ -4,6 +4,25 @@ const computeWhatsappUnauthorized = context =>
   Settings.computed.whatsappUnauthorized.call(context);
 
 describe('Inbox Settings', () => {
+  it.each([
+    ['microsoft', true],
+    ['google', false],
+    [null, true],
+  ])(
+    'configuration tab visibility for email provider %s is %s',
+    (provider, visible) => {
+      const tabs = Settings.computed.tabs.call({
+        inbox: { provider },
+        isAnEmailChannel: true,
+        isAMicrosoftInbox: provider === 'microsoft',
+        isFeatureEnabledonAccount: () => false,
+        $t: key => key,
+      });
+
+      expect(tabs.some(tab => tab.key === 'configuration')).toBe(visible);
+    }
+  );
+
   it('shows WhatsApp reauthorization for embedded signup inboxes without checking account feature flags', () => {
     const isFeatureEnabledonAccount = vi.fn(() => false);
 

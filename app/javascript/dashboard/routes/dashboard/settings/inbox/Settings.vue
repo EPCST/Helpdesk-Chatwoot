@@ -246,6 +246,7 @@ export default {
         this.isBandwidthInbox ||
         this.isALineChannel ||
         this.isAPIInbox ||
+        this.isAMicrosoftInbox ||
         (this.isAnEmailChannel && !this.inbox.provider) ||
         this.shouldShowWhatsAppConfiguration ||
         this.isAWebWidgetInbox

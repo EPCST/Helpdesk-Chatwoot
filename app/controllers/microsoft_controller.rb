@@ -12,6 +12,6 @@ class MicrosoftController < ApplicationController
   end
 
   def microsoft_identity
-    @identity_json = GlobalConfigService.load('AZURE_APP_ID', nil)
+    @identity_json = Microsoft::OutlookClient.client_id
   end
 end

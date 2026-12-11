@@ -1,6 +1,8 @@
 # Microsoft Entra sign-in for agents
 
-Register a **Web** application in Microsoft Entra ID for accounts in your organizational directory only. Register the exact HTTPS redirect URI `https://YOUR-HELPDESK/omniauth/microsoft_entra/callback`. The login uses the OpenID Connect authorization code flow with PKCE and the `openid` and `profile` scopes. The existing Outlook inbox integration has separate credentials.
+Register a **Web** application in Microsoft Entra ID for accounts in your organizational directory only. Register the exact HTTPS redirect URI `https://YOUR-HELPDESK/omniauth/microsoft_entra/callback`. The login uses the OpenID Connect authorization code flow with PKCE and the `openid` and `profile` scopes.
+
+For **Settings → Inboxes → Add Inbox → Email → Microsoft**, set `AZURE_APP_ID` (Application/client ID) and `AZURE_APP_SECRET` (secret value) at runtime, or enter them in **Super Admin → Settings → Microsoft**. A nonblank Super Admin value takes precedence for that setting. Register the Outlook Web redirect URI `https://YOUR-HELPDESK/microsoft/callback` on the Outlook app registration.
 
 Set `FRONTEND_URL` to the public helpdesk origin. Set `MICROSOFT_ENTRA_TENANT_ID` to the Directory (tenant) ID, `MICROSOFT_ENTRA_CLIENT_ID` to the Application (client) ID, and `MICROSOFT_ENTRA_CLIENT_SECRET` to the secret **value**. In Coolify, make these four variables available at runtime to the web and worker services. Turn off build-time availability for the Microsoft credentials. Apply the database migration and restart the web and worker processes. Configure your Entra assignment and Conditional Access policies for this application.
 

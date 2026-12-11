@@ -1,4 +1,4 @@
-require 'google/cloud/translate/v3'
+require 'google/cloud/translate/v3' if Gem.loaded_specs.key?('google-cloud-translate-v3')
 
 module Integrations::GoogleTranslate::Client
   class InvalidCredentials < StandardError; end

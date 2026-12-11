@@ -1,5 +1,12 @@
 class Integrations::App
   include Linear::IntegrationHelper
+
+  OPTIONAL_GEMS = {
+    'dialogflow' => 'google-cloud-dialogflow-v2',
+    'google_translate' => 'google-cloud-translate-v3',
+    'stripe' => 'stripe'
+  }.freeze
+
   attr_accessor :params
 
   def initialize(params)
@@ -114,14 +121,21 @@ class Integrations::App
   end
 
   class << self
+    def installed?(id)
+      gem_name = OPTIONAL_GEMS[id]
+      gem_name.nil? || Gem.loaded_specs.key?(gem_name)
+    end
+
     def apps
       Hashie::Mash.new(APPS_CONFIG)
     end
 
     def all
-      apps.values.each_with_object([]) do |app, result|
-        result << new(app)
-      end
+      apps.values.map { |app| new(app) }
+    end
+
+    def installed
+      all.select { |app| installed?(app.id) }
     end
 
     def find(params)

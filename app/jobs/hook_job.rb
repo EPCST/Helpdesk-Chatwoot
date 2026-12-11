@@ -12,7 +12,7 @@ class HookJob < MutexApplicationJob
   }.freeze
 
   def perform(hook, event_name, event_data = {})
-    return if hook.disabled?
+    return if hook.disabled? || !Integrations::App.installed?(hook.app_id)
 
     processor = INTEGRATION_PROCESSORS[hook.app_id]
     send(processor, hook, event_name, event_data) if processor

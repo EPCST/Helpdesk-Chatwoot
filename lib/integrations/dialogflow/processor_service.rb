@@ -1,4 +1,4 @@
-require 'google/cloud/dialogflow/v2'
+require 'google/cloud/dialogflow/v2' if Gem.loaded_specs.key?('google-cloud-dialogflow-v2')
 
 class Integrations::Dialogflow::ProcessorService < Integrations::BotProcessorService
   SUPPORTED_LANGUAGE_CODES = %w[

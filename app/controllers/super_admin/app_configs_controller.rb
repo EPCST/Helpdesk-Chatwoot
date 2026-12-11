@@ -60,6 +60,7 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
 
   def set_config
     @config = params[:config] || 'general'
+    head :not_found unless Integrations::App.installed?(@config)
   end
 
   def allowed_configs

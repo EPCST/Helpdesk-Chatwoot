@@ -13,6 +13,7 @@ tmp
 public/packs
 node_modules
 vendor/bundle
+vendor/db/sentiment-analysis.onnx
 .DS_Store
 *.swp
 *~

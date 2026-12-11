@@ -1,3 +1,6 @@
+require 'google/cloud/errors'
+require 'signet/errors'
+
 module Integrations::GoogleTranslate::CredentialsValidator
   KEY_ERRORS = [
     Integrations::GoogleTranslate::Client::InvalidCredentials,

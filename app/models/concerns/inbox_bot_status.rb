@@ -24,6 +24,8 @@ module InboxBotStatus
   end
 
   def dialogflow_active?
+    return false unless Integrations::App.installed?('dialogflow')
+
     hooks.exists?(account_id: account_id, app_id: %w[dialogflow], status: 'enabled')
   end
 end

@@ -11,22 +11,22 @@ x-helpdesk: &helpdesk
     RAILS_ENV: production
     NODE_ENV: production
     INSTALLATION_ENV: docker
-    FRONTEND_URL: ${FRONTEND_URL:-${SERVICE_URL_RAILS}}
+    FRONTEND_URL: ${FRONTEND_URL:-${SERVICE_URL_EASTWOODS_HELPDESK_RAILS}}
     SECRET_KEY_BASE: ${SECRET_KEY_BASE:-${SERVICE_BASE64_128_RAILS}}
     ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY:-${SERVICE_BASE64_32_ARPRIMARY}}
     ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY:-${SERVICE_BASE64_32_ARDETERMINISTIC}}
     ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT:-${SERVICE_BASE64_32_ARSALT}}
-    POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+    POSTGRES_HOST: ${POSTGRES_HOST:-${SERVICE_NAME_EASTWOODS_HELPDESK_POSTGRES:-eastwoods-helpdesk-postgres}}
     POSTGRES_DATABASE: ${POSTGRES_DATABASE:-chatwoot}
     POSTGRES_USERNAME: ${POSTGRES_USERNAME:-postgres}
     POSTGRES_PASSWORD: &postgres-password ${POSTGRES_PASSWORD:-${SERVICE_PASSWORD_POSTGRES}}
-    REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+    REDIS_URL: ${REDIS_URL:-redis://${SERVICE_NAME_EASTWOODS_HELPDESK_REDIS:-eastwoods-helpdesk-redis}:6379}
     REDIS_PASSWORD: &redis-password ${REDIS_PASSWORD:-${SERVICE_PASSWORD_REDIS}}
   volumes:
     - storage_data:/app/storage
 
 services:
-  postgres:
+  eastwoods-helpdesk-postgres:
     image: pgvector/pgvector:pg16
     restart: unless-stopped
     environment:
@@ -41,7 +41,7 @@ services:
       timeout: 5s
       retries: 30
 
-  redis:
+  eastwoods-helpdesk-redis:
     image: redis:alpine
     restart: unless-stopped
     environment:
@@ -55,11 +55,11 @@ services:
       timeout: 5s
       retries: 30
 
-  rails:
+  eastwoods-helpdesk-rails:
     <<: *helpdesk
     environment:
       <<: *helpdesk-environment
-      SERVICE_URL_RAILS_3000: /
+      SERVICE_URL_EASTWOODS_HELPDESK_RAILS_3000: /
     command: ["bundle", "exec", "rails", "server", "-b", "0.0.0.0", "-p", "3000"]
     restart: unless-stopped
     expose:
@@ -71,25 +71,25 @@ services:
       start_period: 30s
       retries: 5
     depends_on:
-      prepare:
+      eastwoods-helpdesk-prepare:
         condition: service_completed_successfully
 
-  prepare:
+  eastwoods-helpdesk-prepare:
     <<: *helpdesk
     command: ["bundle", "exec", "rails", "db:chatwoot_prepare"]
     restart: "no"
     depends_on:
-      postgres:
+      eastwoods-helpdesk-postgres:
         condition: service_healthy
-      redis:
+      eastwoods-helpdesk-redis:
         condition: service_healthy
 
-  sidekiq:
+  eastwoods-helpdesk-sidekiq:
     <<: *helpdesk
     command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
     restart: unless-stopped
     depends_on:
-      prepare:
+      eastwoods-helpdesk-prepare:
         condition: service_completed_successfully
 
 volumes:

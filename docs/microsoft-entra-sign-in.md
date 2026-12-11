@@ -2,7 +2,7 @@
 
 Register a **Web** application in Microsoft Entra ID for accounts in your organizational directory only. Register the exact HTTPS redirect URI `https://YOUR-HELPDESK/omniauth/microsoft_entra/callback`. The login uses the OpenID Connect authorization code flow with PKCE and the `openid` and `profile` scopes. The existing Outlook inbox integration has separate credentials.
 
-Set `FRONTEND_URL` to the public helpdesk origin. Set `MICROSOFT_ENTRA_TENANT_ID` to the Directory (tenant) ID, `MICROSOFT_ENTRA_CLIENT_ID` to the Application (client) ID, and `MICROSOFT_ENTRA_CLIENT_SECRET` to the secret **value**. Apply the database migration and restart the web and worker processes. Configure your Entra assignment and Conditional Access policies for this application.
+Set `FRONTEND_URL` to the public helpdesk origin. Set `MICROSOFT_ENTRA_TENANT_ID` to the Directory (tenant) ID, `MICROSOFT_ENTRA_CLIENT_ID` to the Application (client) ID, and `MICROSOFT_ENTRA_CLIENT_SECRET` to the secret **value**. In Coolify, make these four variables available at runtime to the web and worker services. Turn off build-time availability for the Microsoft credentials. Apply the database migration and restart the web and worker processes. Configure your Entra assignment and Conditional Access policies for this application.
 
 In **Super Admin → Users**, edit an existing confirmed agent who belongs to an active account. In **Microsoft Entra identity (Tenant ID/Object ID)**, enter the directory tenant ID, a slash, and the user's Object ID from Entra → Users. Save. The agent can now choose **Sign in with Microsoft** on the regular helpdesk login page. Chatwoot uses the agent's current memberships and applies its MFA policy at sign-in.
 

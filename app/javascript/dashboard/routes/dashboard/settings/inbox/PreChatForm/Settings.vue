@@ -6,6 +6,10 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import PreChatFields from './PreChatFields.vue';
 import { getPreChatFields } from 'dashboard/helper/preChat';
+import {
+  addStudentFields,
+  getStudentDefinitions,
+} from 'dashboard/helper/studentPreChat';
 import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import SettingsToggleSection from 'dashboard/components-next/Settings/SettingsToggleSection.vue';
@@ -26,6 +30,8 @@ const customAttributes = useMapGetter('attributes/getAttributes');
 const preChatFormEnabled = ref(false);
 const preChatMessage = ref('');
 const preChatFields = ref([]);
+const studentFieldsAdded = ref(false);
+const isSaving = ref(false);
 
 const preChatFieldOptions = computed(() => {
   const { pre_chat_form_options: preChatFormOptions } = props.inbox;
@@ -52,6 +58,7 @@ const setDefaults = () => {
     preChatFieldOptions.value || {};
   preChatMessage.value = message;
   preChatFields.value = fields;
+  studentFieldsAdded.value = false;
 };
 
 const handlePreChatFieldOptions = (event, type, item) => {
@@ -66,7 +73,20 @@ const changePreChatFieldFieldsOrder = updatedPreChatFieldOptions => {
   preChatFields.value = updatedPreChatFieldOptions;
 };
 
+const prepareStudentForm = () => {
+  try {
+    const definitions = getStudentDefinitions(customAttributes.value, t);
+    preChatFields.value = addStudentFields(preChatFields.value, definitions, t);
+    studentFieldsAdded.value = true;
+    preChatFormEnabled.value = true;
+  } catch (error) {
+    useAlert(error.message);
+  }
+};
+
 const updateInbox = async () => {
+  if (isSaving.value) return;
+  isSaving.value = true;
   try {
     const payload = {
       id: props.inbox.id,
@@ -79,10 +99,24 @@ const updateInbox = async () => {
         },
       },
     };
+    if (studentFieldsAdded.value) {
+      const definitions = getStudentDefinitions(customAttributes.value, t);
+      const missing = definitions.filter(definition => !definition.id);
+      const results = await Promise.allSettled(
+        missing.map(definition =>
+          store.dispatch('attributes/create', definition)
+        )
+      );
+      const failure = results.find(result => result.status === 'rejected');
+      if (failure) throw failure.reason;
+    }
     await store.dispatch('inboxes/updateInbox', payload);
     useAlert(t('INBOX_MGMT.EDIT.API.SUCCESS_MESSAGE'));
   } catch (error) {
-    useAlert(t('INBOX_MGMT.EDIT.API.ERROR_MESSAGE'));
+    useAlert(error.message || t('INBOX_MGMT.EDIT.API.ERROR_MESSAGE'));
+    if (studentFieldsAdded.value) await store.dispatch('attributes/get');
+  } finally {
+    isSaving.value = false;
   }
 };
 
@@ -109,6 +143,14 @@ onMounted(() => {
         />
       </template>
     </SettingsToggleSection>
+    <Button
+      class="mt-3"
+      type="button"
+      outline
+      :label="$t('INBOX_MGMT.PRE_CHAT_FORM.ADD_STUDENT_FIELDS')"
+      :disabled="isSaving"
+      @click="prepareStudentForm"
+    />
     <div v-if="preChatFormEnabled" class="flex items-center my-8 py-1">
       <div class="flex-1 h-px bg-n-weak" />
       <span class="text-body-main text-n-slate-11 px-2">
@@ -145,7 +187,7 @@ onMounted(() => {
         <Button
           type="submit"
           :label="$t('INBOX_MGMT.SETTINGS_POPUP.UPDATE_PRE_CHAT_FORM_SETTINGS')"
-          :is-loading="uiFlags.isUpdating"
+          :is-loading="isSaving || uiFlags.isUpdating"
         />
       </div>
     </form>

@@ -1509,6 +1509,10 @@
     "PRE_CHAT_FORM": {
       "DESCRIPTION": "Pre chat forms enable you to capture user information before they start conversation with you.",
       "SET_FIELDS": "Pre chat form fields",
+      "ADD_STUDENT_FIELDS": "Add student fields",
+      "STUDENT_ID": "Student ID",
+      "DATE_OF_BIRTH": "Date of birth",
+      "STUDENT_FIELD_CONFLICT": "The existing {key} field uses a different attribute type. Resolve the conflict before adding the student fields.",
       "SET_FIELDS_HEADER": {
         "FIELDS": "Fields",
         "LABEL": "Label",

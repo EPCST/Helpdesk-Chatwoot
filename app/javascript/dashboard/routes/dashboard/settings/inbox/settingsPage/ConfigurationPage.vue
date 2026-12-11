@@ -389,6 +389,7 @@ export default {
       </div>
     </SettingsFieldSection>
   </div>
+  <SmtpSettings v-else-if="isAMicrosoftInbox" :inbox="inbox" />
   <div v-else-if="isAnEmailChannel">
     <div>
       <SettingsFieldSection

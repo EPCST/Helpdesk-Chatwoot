@@ -165,6 +165,7 @@ export default {
     <form @submit.prevent="updateInbox">
       <label for="toggle-enable-smtp">
         <input
+          id="toggle-enable-smtp"
           v-model="isSMTPEnabled"
           type="checkbox"
           name="toggle-enable-smtp"

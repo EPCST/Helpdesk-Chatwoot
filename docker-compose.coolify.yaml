@@ -7,15 +7,21 @@ x-helpdesk: &helpdesk
       BUNDLE_WITHOUT: development:test:enterprise:optional_integrations
       SOURCE_COMMIT: ${SOURCE_COMMIT:-}
   env_file: .env
-  environment:
+  environment: &helpdesk-environment
     RAILS_ENV: production
     NODE_ENV: production
     INSTALLATION_ENV: docker
+    FRONTEND_URL: ${FRONTEND_URL:-${SERVICE_URL_RAILS}}
+    SECRET_KEY_BASE: ${SECRET_KEY_BASE:-${SERVICE_BASE64_128_RAILS}}
+    ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY:-${SERVICE_BASE64_32_ARPRIMARY}}
+    ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY:-${SERVICE_BASE64_32_ARDETERMINISTIC}}
+    ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT:-${SERVICE_BASE64_32_ARSALT}}
     POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
     POSTGRES_DATABASE: ${POSTGRES_DATABASE:-chatwoot}
     POSTGRES_USERNAME: ${POSTGRES_USERNAME:-postgres}
     POSTGRES_PASSWORD: &postgres-password ${POSTGRES_PASSWORD:-${SERVICE_PASSWORD_POSTGRES}}
     REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+    REDIS_PASSWORD: &redis-password ${REDIS_PASSWORD:-${SERVICE_PASSWORD_REDIS}}
   volumes:
     - storage_data:/app/storage
 
@@ -39,8 +45,8 @@ services:
     image: redis:alpine
     restart: unless-stopped
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-    command: ["sh", "-ec", 'exec redis-server --requirepass "$${REDIS_PASSWORD:?Set REDIS_PASSWORD}"']
+      REDIS_PASSWORD: *redis-password
+    command: ["sh", "-ec", 'exec redis-server --requirepass "$${REDIS_PASSWORD:?Missing Redis password}"']
     volumes:
       - redis_data:/data
     healthcheck:
@@ -49,18 +55,11 @@ services:
       timeout: 5s
       retries: 30
 
-  prepare:
-    <<: *helpdesk
-    command: ["bundle", "exec", "rails", "db:chatwoot_prepare"]
-    restart: "no"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-
   rails:
     <<: *helpdesk
+    environment:
+      <<: *helpdesk-environment
+      SERVICE_URL_RAILS_3000: /
     command: ["bundle", "exec", "rails", "server", "-b", "0.0.0.0", "-p", "3000"]
     restart: unless-stopped
     expose:
@@ -74,6 +73,16 @@ services:
     depends_on:
       prepare:
         condition: service_completed_successfully
+
+  prepare:
+    <<: *helpdesk
+    command: ["bundle", "exec", "rails", "db:chatwoot_prepare"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   sidekiq:
     <<: *helpdesk

@@ -93,6 +93,7 @@
         "ERROR": "Message too short"
       }
     },
+    "FUTURE_BIRTHDATE": "Enter today’s date or an earlier date.",
     "CAMPAIGN_HEADER": "Please provide your name and email before starting the conversation",
     "IS_REQUIRED": "is required",
     "REQUIRED": "Required",

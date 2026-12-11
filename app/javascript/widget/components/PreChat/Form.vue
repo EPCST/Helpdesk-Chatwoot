@@ -2,6 +2,7 @@
 import CustomButton from 'shared/components/Button.vue';
 import Spinner from 'shared/components/Spinner.vue';
 import { mapGetters } from 'vuex';
+import { format } from 'date-fns';
 import { getContrastingTextColor } from '@chatwoot/utils';
 import { isEmptyObject } from 'widget/helpers/utils';
 import { getRegexp } from 'shared/helpers/Validators';
@@ -9,6 +10,17 @@ import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import configMixin from 'widget/mixins/configMixin';
 import { FormKit, createInput } from '@formkit/vue';
 import PhoneInput from 'widget/components/Form/PhoneInput.vue';
+
+function birthdateLimit({ type, name, field_type }) {
+  if (
+    type === 'date' &&
+    name === 'date_of_birth' &&
+    field_type === 'contact_attribute'
+  ) {
+    return format(new Date(), 'yyyy-MM-dd');
+  }
+  return undefined;
+}
 
 export default {
   components: {
@@ -166,7 +178,9 @@ export default {
       }
       return this.formValues[name] || null;
     },
-    getValidation({ type, name, field_type, regex_pattern }) {
+    birthdateLimit,
+    getValidation(field) {
+      const { type, name, field_type, regex_pattern } = field;
       const regex = regex_pattern ? getRegexp(regex_pattern) : null;
       // FormKit caches the RegExp and calls .test() across keystrokes, so
       // drop stateful g/y flags to stop lastIndex mutation flipping validity.
@@ -189,6 +203,10 @@ export default {
       const isRequired = this.isContactFieldRequired(name);
       const requiredRule = type === 'checkbox' ? 'accepted' : 'required';
       const baseRules = isRequired ? [[requiredRule]] : [['optional']];
+      const latestBirthdate = birthdateLimit(field);
+      if (latestBirthdate) {
+        return [...baseRules, ['date_before_or_equal', latestBirthdate]];
+      }
 
       if (
         !validationKeys.includes(name) &&
@@ -278,6 +296,7 @@ export default {
       :label="getLabel(item)"
       :placeholder="getPlaceHolder(item)"
       :validation="getValidation(item)"
+      :max="birthdateLimit(item)"
       v-bind="
         item.type === 'select'
           ? {
@@ -295,6 +314,7 @@ export default {
         email: $t('PRE_CHAT_FORM.FIELDS.EMAIL_ADDRESS.VALID_ERROR'),
         required: $t('PRE_CHAT_FORM.REQUIRED'),
         accepted: $t('PRE_CHAT_FORM.REQUIRED'),
+        date_before_or_equal: $t('PRE_CHAT_FORM.FUTURE_BIRTHDATE'),
         matches: item.regex_cue
           ? item.regex_cue
           : $t('PRE_CHAT_FORM.REGEX_ERROR'),

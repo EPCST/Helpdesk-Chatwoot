@@ -17,6 +17,17 @@
     <main class="mx-auto max-w-3xl px-6 py-10 leading-7 sm:py-14">
       <p class="mb-3 text-sm font-semibold text-woot-700"><%= t('messenger_privacy.channel') %></p>
       <h1 class="mb-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"><%= yield :title %></h1>
+      <nav class="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-woot-700 underline-offset-4">
+        <% unless current_page?(messenger_terms_of_service_path) %>
+          <%= link_to t('messenger_privacy.terms.title'), messenger_terms_of_service_path, class: 'underline' %>
+        <% end %>
+        <% unless current_page?(messenger_privacy_policy_path) %>
+          <%= link_to t('messenger_privacy.policy.title'), messenger_privacy_policy_path, class: 'underline' %>
+        <% end %>
+        <% unless current_page?(messenger_data_deletion_path) %>
+          <%= link_to t('messenger_privacy.deletion.title'), messenger_data_deletion_path, class: 'underline' %>
+        <% end %>
+      </nav>
       <%= yield %>
     </main>
   </body>

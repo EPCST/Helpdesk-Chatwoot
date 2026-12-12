@@ -1,6 +1,6 @@
 # Publish Eastwoods Helpdesk on Meta
 
-The Meta app is currently unpublished. The Publish screen lists two public URLs and business verification. Check the Messenger use case separately for permission approvals. The app connects EPCST’s own Page to a staff inbox.
+The Meta app is currently unpublished. The Publish screen lists the privacy policy, data deletion instructions and business verification. Enter the terms of service in the app’s basic settings as well. Check the Messenger use case separately for permission approvals. The app connects EPCST’s own Page to a staff inbox.
 
 ## App settings → Basic
 
@@ -9,6 +9,7 @@ The Meta app is currently unpublished. The Publish screen lists two public URLs 
 | Display name | Eastwoods Helpdesk |
 | App domain | `helpdesk.epcst.edu.ph` |
 | Website | `https://helpdesk.epcst.edu.ph/` |
+| Terms of Service URL | `https://helpdesk.epcst.edu.ph/terms-of-service` |
 | Privacy policy URL | `https://helpdesk.epcst.edu.ph/privacy-policy` |
 | User data deletion | Choose the instructions URL option and enter `https://helpdesk.epcst.edu.ph/data-deletion` |
 | Contact email | Use a monitored college mailbox that the administrator can verify |
@@ -22,10 +23,10 @@ Keep **Eastwoods Professional College** if that is the approved app name. The sh
 
 ## Before entering the URLs
 
-1. Have EPCST’s privacy officer check the [English notice and deletion instructions](../config/locales/en.yml) under `messenger_privacy`. Confirm the registered name, postal address, monitored request channel, handling of minors’ data, processing grounds, recipients, retention periods and backup practices. Include a dedicated contact address if available. Review the [National Privacy Commission’s disclosure guidance](https://privacy.gov.ph/the-right-to-be-informed/).
+1. Have EPCST review the [English terms, privacy notice and deletion instructions](../config/locales/en.yml) under `messenger_privacy`. Confirm the registered name, postal address, monitored request channel, handling of minors’ data, processing grounds, recipients, retention periods and backup practices. Include a dedicated contact address if available. Review the [National Privacy Commission’s disclosure guidance](https://privacy.gov.ph/the-right-to-be-informed/).
 2. Test a deletion request using dummy records. Confirm staff can see requests in the Page inbox even if webhook delivery fails. Confirm who verifies the requester, handles linked records and attachments, documents any retention obligations and replies privately. The instructions initiate manual processing. They do not implement a deletion callback.
-3. Deploy the approved branch through the normal Coolify build. No database migration is needed. Open both URLs in a signed-out browser. Confirm the page titles and links, including on mobile. A login prompt, redirect to the dashboard or missing stylesheet needs investigation before submission.
-4. Save the two URLs in Meta. The separate Chatwoot installation settings `PRIVACY_URL` and `TERMS_URL` point to the vendor’s general pages. These new pages cover Messenger only. Review the site-wide notices separately.
+3. Deploy the approved branch through the normal Coolify build. No database migration is needed. Open all three URLs in a signed-out browser. Confirm the page titles and links, including on mobile. A login prompt, redirect to the dashboard or missing stylesheet needs investigation before submission.
+4. Save all three URLs in Meta. The separate Chatwoot installation settings `PRIVACY_URL` and `TERMS_URL` point to the vendor’s general pages. These new pages cover Messenger only. Review the site-wide notices separately.
 
 ## Publish → Start Verification
 

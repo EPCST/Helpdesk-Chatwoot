@@ -20,3 +20,25 @@ test('visitors can read Messenger privacy and deletion instructions without sign
   await expect(policy).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('visitors can reach the terms from both Messenger notices', async ({
+  page,
+}) => {
+  const errors: Error[] = [];
+  page.on('pageerror', error => errors.push(error));
+
+  await page.goto('/privacy-policy');
+  const termsLink = page.getByRole('link', { name: 'Terms of Service' });
+  await termsLink.click();
+  await expect(page).toHaveURL(/\/terms-of-service$/);
+  const title = page.getByRole('heading', { name: 'Terms of Service' });
+  await expect(title).toBeVisible();
+
+  await page.getByRole('link', { name: 'Request data deletion' }).click();
+  await expect(page).toHaveURL(/\/data-deletion$/);
+  await termsLink.click();
+  await expect(title).toBeVisible();
+  await page.getByRole('link', { name: 'Messenger privacy policy' }).click();
+  await expect(page).toHaveURL(/\/privacy-policy$/);
+  expect(errors).toEqual([]);
+});

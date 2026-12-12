@@ -33,6 +33,38 @@ en:
   messenger_privacy:
     name: Eastwoods Helpdesk
     channel: Facebook Messenger
+    terms:
+      title: Terms of Service
+      intro: >-
+        These terms cover how you use Eastwoods Helpdesk through the Facebook Page of Eastwoods Professional
+        College of Science and Technology, Inc. (EPCST). They also apply to staff who connect the Page to the helpdesk.
+      sections:
+        - heading: Getting help
+          body: >-
+            You can ask about admissions, enrollment, campus services or technical issues. Staff may direct your
+            question to the appropriate office. For formal applications, payments and requests for academic records,
+            follow the procedures that office provides. Sending a message alone does not complete those steps.
+        - heading: Protecting your information
+          body: >-
+            Share only what staff need to understand your question. Keep passwords, verification codes, payment
+            details, identity documents and private school records out of Messenger. If your request needs identity
+            verification, ask staff which secure channel to use.
+        - heading: Using the service responsibly
+          body: >-
+            Give accurate information and communicate respectfully. Do not impersonate anyone, send spam or harmful
+            files, harass others or share someone else’s personal information without permission.
+        - heading: Connecting the college Page
+          body: >-
+            Only authorized staff may connect the college Page or reply on its behalf. Use the access granted to you
+            for college support work and keep account credentials and access tokens private.
+        - heading: Availability and replies
+          body: >-
+            Response times vary. If a deadline is approaching, contact the responsible college office directly.
+            For emergencies, contact local emergency services. Meta’s terms also apply when you use Messenger.
+        - heading: Questions about these terms
+          body: >-
+            Send a private message to the college’s Facebook Page. For information about the data we handle or
+            how to request its removal, use the privacy and deletion links above.
     policy:
       title: Messenger privacy policy
       intro: >-

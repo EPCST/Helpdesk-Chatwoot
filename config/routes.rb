@@ -47,6 +47,7 @@ Rails.application.routes.draw do
 
   get '/health', to: 'health#show'
   get '/robots.txt', to: 'robots#show', format: false
+  get '/terms-of-service', to: 'messenger_privacy#terms', as: :messenger_terms_of_service
   get '/privacy-policy', to: 'messenger_privacy#policy', as: :messenger_privacy_policy
   get '/data-deletion', to: 'messenger_privacy#deletion', as: :messenger_data_deletion
   get '/api', to: 'api#index'

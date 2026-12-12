@@ -1,0 +1,4 @@
+<% sections.each do |section| %>
+  <h2 class="mb-2 mt-8 text-xl font-semibold text-slate-900"><%= section.fetch(:heading) %></h2>
+  <p><%= section.fetch(:body) %></p>
+<% end %>

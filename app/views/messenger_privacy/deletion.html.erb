@@ -1,0 +1,14 @@
+<% content_for :title, t('.title') %>
+<p><%= t('.intro') %></p>
+<ol class="mt-6 list-decimal space-y-4 ps-6 marker:font-semibold marker:text-woot-700">
+  <% t('.steps').each do |step| %>
+    <li class="ps-2"><%= step %></li>
+  <% end %>
+</ol>
+<blockquote class="my-6 rounded-lg border-s-4 border-woot-500 bg-woot-25 p-5 text-woot-900">
+  <%= t('.example') %>
+</blockquote>
+<p><%= t('.safety') %></p>
+<h2 class="mb-2 mt-8 text-xl font-semibold text-slate-900"><%= t('.next_heading') %></h2>
+<p><%= t('.next_body') %></p>
+<p class="mt-4"><%= t('.scope') %></p>

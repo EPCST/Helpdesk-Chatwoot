@@ -1,0 +1,10 @@
+<% content_for :title, t('.title') %>
+<p><%= t('.intro') %></p>
+<p class="mt-5">
+  <%= link_to t('messenger_privacy.deletion.title'), messenger_data_deletion_path, class: 'font-semibold text-woot-700 underline underline-offset-4' %>
+</p>
+
+<% t('.sections').each do |section| %>
+  <h2 class="mb-2 mt-8 text-xl font-semibold text-slate-900"><%= section.fetch(:heading) %></h2>
+  <p><%= section.fetch(:body) %></p>
+<% end %>

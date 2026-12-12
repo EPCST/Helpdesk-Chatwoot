@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= yield :title %> · <%= t('messenger_privacy.name') %></title>
+    <link rel="icon" href="/favicon-32x32.png">
+    <%= vite_stylesheet_tag 'privacy.css' %>
+  </head>
+  <body class="bg-white font-sans text-slate-800 antialiased">
+    <header class="border-b border-slate-200">
+      <div class="mx-auto flex max-w-3xl items-center gap-3 px-6 py-5">
+        <img src="/favicon-96x96.png" alt="" width="40" height="40">
+        <span class="text-lg font-semibold text-slate-900"><%= t('messenger_privacy.name') %></span>
+      </div>
+    </header>
+    <main class="mx-auto max-w-3xl px-6 py-10 leading-7 sm:py-14">
+      <p class="mb-3 text-sm font-semibold text-woot-700"><%= t('messenger_privacy.channel') %></p>
+      <h1 class="mb-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"><%= yield :title %></h1>
+      <%= yield %>
+    </main>
+  </body>
+</html>

@@ -30,6 +30,68 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  messenger_privacy:
+    name: Eastwoods Helpdesk
+    channel: Facebook Messenger
+    policy:
+      title: Messenger privacy policy
+      intro: >-
+        Eastwoods Professional College of Science and Technology, Inc. (EPCST) uses Eastwoods Helpdesk to answer messages
+        sent to our Facebook Page. This policy covers the information we handle when you contact us through Messenger
+        or connect the Page as an administrator.
+      sections:
+        - heading: What we receive
+          body: >-
+            Meta sends us your messages, attachments, a Messenger identifier specific to our Page, and details such as
+            message times and delivery or read status. We may also receive your display name and profile picture.
+            Please leave passwords, payment details and private school records out of your messages.
+        - heading: How we use your information
+          body: >-
+            We use these details to match messages to the right conversation, direct your question to the appropriate
+            office, send replies and follow up. Our helpdesk stores a copy of the conversation, including staff replies
+            and any internal notes about your request.
+        - heading: Who handles your messages
+          body: >-
+            Authorized college staff use our self-hosted helpdesk to respond. Service providers that run our hosting,
+            storage or backups may process information on our behalf. Meta also processes messages through its own
+            services under its privacy policy.
+        - heading: When staff connect a Page
+          body: >-
+            A Page administrator signs in with Facebook to choose the Page. We use Page details and access tokens
+            to connect the inbox, receive updates and reply as the Page. You do not need a helpdesk account to message us.
+        - heading: How long we keep information
+          body: >-
+            We keep support records for as long as needed to handle your request, follow up and meet applicable
+            recordkeeping obligations. Closing a conversation does not automatically erase it. Backup copies may remain
+            until the backup cycle ends.
+        - heading: Your choices and rights
+          body: >-
+            You can ask to access or correct your information, object to its use or request deletion. Send a private
+            message in the original thread or write to the college’s Data Protection Officer at EPCST, Ibayo, Balanga City,
+            Bataan, Philippines. You may also raise a concern with the Philippine National Privacy Commission.
+    deletion:
+      title: Request data deletion
+      intro: >-
+        You can ask Eastwoods Professional College of Science and Technology, Inc. to delete information held in
+        Eastwoods Helpdesk about your Messenger conversation. You do not need a helpdesk account.
+      steps:
+        - Open your original Messenger conversation with the college’s Facebook Page and send a private message asking us to delete your helpdesk data.
+        - >-
+          Include the approximate date of your inquiry and whether you want us to delete a particular message,
+          an attachment or the whole conversation. If you connected a Page as an administrator, identify the Page
+          and the connection data you want removed.
+        - >-
+          If you cannot use Messenger, send a written request to the Data Protection Officer, EPCST, Ibayo, Balanga City,
+          Bataan, Philippines. Include the name you used on Messenger and a way to reach you privately.
+      example: “Please delete my Eastwoods Helpdesk conversation from early March, including the files I sent. Please confirm when you have processed my request.”
+      safety: Please do not send a password, access token, student ID card or government ID with your request.
+      next_heading: What happens next
+      next_body: >-
+        Staff may ask you to verify your identity before acting. We will tell you what we removed and explain if we
+        need to retain any records. You can follow up through the same channel.
+      scope: >-
+        This request covers the college’s helpdesk records. It does not erase copies in Messenger, delete your Facebook
+        account or change official academic records.
   activerecord:
     attributes:
       user:

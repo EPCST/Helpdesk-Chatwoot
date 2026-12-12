@@ -29,6 +29,7 @@ if MicrosoftEntra.configured?
              issuer: "https://login.microsoftonline.com/#{MicrosoftEntra.tenant_id}/v2.0",
              discovery: true,
              pkce: true,
+             prompt: 'select_account',
              scope: %i[openid profile],
              client_signing_alg: :RS256,
              client_auth_method: :post,

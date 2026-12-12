@@ -14,6 +14,7 @@ test('signs a linked Microsoft agent into the dashboard and keeps Security avail
         'profile',
       ]);
       expect(query.get('code_challenge_method')).toBe('S256');
+      expect(query.get('prompt')).toBe('select_account');
       const callback = new URL(query.get('redirect_uri')!);
       callback.searchParams.set('state', query.get('state')!);
       callback.searchParams.set(
